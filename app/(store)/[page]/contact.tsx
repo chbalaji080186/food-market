@@ -1,0 +1,69 @@
+'use client';
+
+import { useState } from 'react';
+import PageHeader from '@/components/PageHeader';
+import { IconClock, IconPhone, IconPin } from '@/components/Icons';
+import { SITE } from '@/lib/site';
+
+export default function ContactView() {
+  const [f, setF] = useState({ name: '', phone: '', email: '', message: '' });
+  const [sent, setSent] = useState(false);
+  const [err, setErr] = useState('');
+  return (
+    <>
+      <PageHeader title="Contact Us" crumbs={[['Contact']]} subtitle="We usually reply within a few hours during store hours." />
+      <div className="container-site mt-8 grid grid-cols-2 gap-8">
+        <div className="card p-8">
+          {sent ? (
+            <div className="py-16 text-center">
+              <h2 className="text-3xl font-semibold">Thanks, {f.name.split(' ')[0]}!</h2>
+              <p className="mt-2 text-ink/65">Your message is with our team. We’ll get back to you soon.</p>
+              <button onClick={() => { setSent(false); setF({ name: '', phone: '', email: '', message: '' }); }} className="btn-outline mt-6">Send another message</button>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!f.name || !f.message || (!f.phone && !f.email)) return setErr('Please add your name, a message and a phone number or email.');
+                // Production: insert into a `contact_messages` table or send via an email API.
+                setErr(''); setSent(true);
+              }}
+              className="space-y-4"
+            >
+              <h2 className="text-2xl font-semibold">Send us a message</h2>
+              <div className="grid grid-cols-2 gap-4">
+                <div><label className="label" htmlFor="ct-name">Name</label><input id="ct-name" className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+                <div><label className="label" htmlFor="ct-phone">Phone</label><input id="ct-phone" className="input" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
+              </div>
+              <div><label className="label" htmlFor="ct-email">Email</label><input id="ct-email" type="email" className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
+              <div><label className="label" htmlFor="ct-msg">Message</label><textarea id="ct-msg" rows={5} className="input" value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
+              {err && <p className="text-sm font-semibold text-red-600" role="alert">{err}</p>}
+              <button className="btn-primary px-8">Send message</button>
+            </form>
+          )}
+        </div>
+        <div className="space-y-5">
+          <div className="card overflow-hidden">
+            {/* Illustrated map placeholder — replace with a Google Maps / OpenStreetMap embed of your store. */}
+            <svg viewBox="0 0 600 300" className="block w-full" role="img" aria-label="Map showing the store location">
+              <rect width="600" height="300" fill="#e8efe6" />
+              <path d="M0 210 Q150 170 300 200 T600 180 V300 H0Z" fill="#cfe3f2" />
+              <g stroke="#fff" strokeWidth="14" fill="none"><path d="M0 120 H600" /><path d="M250 0 V300" /><path d="M420 0 L520 300" /></g>
+              <g stroke="#fff" strokeWidth="6" fill="none"><path d="M0 60 H600" /><path d="M100 0 V300" /><path d="M0 250 H600" /></g>
+              <g fill="#d5e4d0"><rect x="120" y="70" width="110" height="38" rx="6" /><rect x="270" y="70" width="130" height="38" rx="6" /><rect x="120" y="135" width="110" height="50" rx="6" /><rect x="270" y="135" width="140" height="50" rx="6" /></g>
+              <circle cx="260" cy="120" r="46" fill="#1f7a45" opacity=".15" />
+              <path d="M260 120 c-16-18-24-30-24-42a24 24 0 0 1 48 0c0 12-8 24-24 42Z" fill="#1f7a45" />
+              <circle cx="260" cy="78" r="9" fill="#ffc93c" />
+              <text x="290" y="100" fontSize="16" fontWeight="700" fill="#11512e">Food Market</text>
+            </svg>
+          </div>
+          <div className="card space-y-4 p-7 text-[15px]">
+            <p className="flex gap-3"><IconPin className="h-5 w-5 shrink-0 text-brand-500" /> {SITE.address}</p>
+            <p className="flex gap-3"><IconPhone className="h-5 w-5 shrink-0 text-brand-500" /> {SITE.phone} · {SITE.email}</p>
+            <p className="flex gap-3"><IconClock className="h-5 w-5 shrink-0 text-brand-500" /> Delivery hours: {SITE.deliveryHours}</p>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
