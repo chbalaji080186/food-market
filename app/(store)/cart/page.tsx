@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
-import PackArt from '@/components/PackArt';
+import ProductImage from '@/components/ProductImage';
 import ProductRow from '@/components/ProductRow';
 import { IconCart, IconTrash, IconTruck } from '@/components/Icons';
-import { rupees } from '@/lib/data';
+import { productHref, rupees } from '@/lib/data';
 import { useStore } from '@/lib/store';
 
 export default function CartPage() {
@@ -47,8 +47,8 @@ export default function CartPage() {
               {items.map(({ p, qty }) => (
                 <tr key={p.id} className="border-t border-black/5">
                   <td className="px-5 py-4">
-                    <Link href={`/product/${p.slug}/`} className="flex items-center gap-4 hover:text-brand-600">
-                      <PackArt shape={p.shape} color={p.color} name={p.name} brand={p.brand} className="h-16 w-16 shrink-0" />
+                    <Link href={productHref(p)} className="flex items-center gap-4 hover:text-brand-600">
+                      <ProductImage product={p} size={128} className="h-16 w-16 shrink-0" />
                       <span><span className="block font-semibold">{p.name}</span><span className="text-ink/55">{p.unit}</span></span>
                     </Link>
                   </td>

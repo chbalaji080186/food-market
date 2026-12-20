@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
-import PackArt from '@/components/PackArt';
+import ProductImage from '@/components/ProductImage';
 import ProductRow from '@/components/ProductRow';
 import { QtyStepper } from '@/components/ProductCard';
 import { IconHeart, IconShield, IconTruck, IconWallet } from '@/components/Icons';
@@ -45,7 +45,7 @@ export default function ProductView({ id }: { id: string }) {
           <div className="flex flex-col gap-3">
             {views.map((v, i) => (
               <button key={i} onClick={() => setView(i)} className={`overflow-hidden rounded-xl border-2 ${view === i ? 'border-brand-500' : 'border-transparent'}`} aria-label={`View ${i + 1}`}>
-                <PackArt shape={p.shape} color={i === 0 ? p.color : p.color} name={p.name} brand={p.brand} className="h-20 w-20" />
+                <ProductImage product={p} size={160} className="h-20 w-20" />
               </button>
             ))}
           </div>
@@ -60,7 +60,7 @@ export default function ProductView({ id }: { id: string }) {
           >
             {off > 0 && <span className="chip absolute left-4 top-4 z-10 bg-accent-400 px-3 py-1 text-sm text-ink">{off}% OFF</span>}
             <div className="transition-transform duration-150" style={{ transform: zoom ? 'scale(1.8)' : 'scale(1)', transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : 'center' }}>
-              <PackArt shape={p.shape} color={p.color} name={p.name} brand={p.brand} className={`aspect-square w-full ${view ? 'p-10' : ''}`} />
+              <ProductImage product={p} size={900} className={`aspect-square w-full ${view ? 'p-10' : ''}`} />
             </div>
             <p className="absolute bottom-3 right-4 text-xs text-ink/45">Hover to zoom · illustration</p>
           </div>

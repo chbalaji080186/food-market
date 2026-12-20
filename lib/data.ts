@@ -1,3 +1,5 @@
+import { PHOTOS, photoUrl } from './images';
+
 export type Shape =
   | 'sack' | 'pouch' | 'bottle' | 'box' | 'jar' | 'produce'
   | 'carton' | 'loaf' | 'packet' | 'bar' | 'tube';
@@ -19,6 +21,10 @@ export type Product = {
   bestseller: boolean;
   stock: number;
   description: string;
+  /** Photo URL. Missing → an illustrated pack is drawn instead. */
+  image?: string;
+  /** Added from the admin panel (stored in Netlify Blobs). */
+  custom?: boolean;
 };
 
 export const GROUPS: Group[] = [
@@ -145,6 +151,7 @@ export const PRODUCTS: Product[] = ROWS.map(([name, category, brand, unit, mrp, 
     bestseller: !!best,
     stock: 20 + ((i * 37) % 80),
     description: `${name} (${unit}) from ${brand}. Carefully sourced, quality checked and packed fresh at our store. Ideal for everyday cooking and household use.`,
+    image: PHOTOS[`p${String(i + 1).padStart(3, '0')}`] ? photoUrl(PHOTOS[`p${String(i + 1).padStart(3, '0')}`].src) : undefined,
   };
 });
 
@@ -153,4 +160,10 @@ export const getGroup = (slug: string) => GROUPS.find((g) => g.slug === slug);
 export const categoriesInGroup = (group: string) => CATEGORIES.filter((c) => c.group === group);
 export const getProduct = (slug: string) => PRODUCTS.find((p) => p.slug === slug);
 export const discountPct = (p: { mrp: number; price: number }) => Math.round(((p.mrp - p.price) / p.mrp) * 100);
+/** Link to a product's page. Admin-added products use /item/?id=… because they are not pre-built. */
+export const productHref = (p: Pick<Product, 'slug' | 'id' | 'custom'>) => (p.custom ? `/item/?id=${p.id}` : `/product/${p.slug}/`);
+
+/** A photo to show for a category tile: the first product in it that has one. */
+export const categoryImage = (slug: string) => PRODUCTS.find((p) => p.category === slug && p.image)?.image;
+
 export const rupees = (n: number) => '₹' + n.toLocaleString('en-IN');

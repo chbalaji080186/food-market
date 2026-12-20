@@ -50,7 +50,7 @@ export default function Footer() {
           <ul className="space-y-2">
             {[
               ['About Us', '/about/'], ['Help & FAQs', '/help/'], ['Contact Us', '/contact/'], ['Privacy Policy', '/privacy/'],
-              ['Terms of Service', '/terms/'], ['Refund & Cancellation', '/refund-policy/'],
+              ['Terms of Service', '/terms/'], ['Refund & Cancellation', '/refund-policy/'], ['Photo credits', '/photo-credits/'],
             ].map(([l, h]) => (
               <li key={h}><Link className={link} href={h}>{l}</Link></li>
             ))}

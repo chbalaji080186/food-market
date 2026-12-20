@@ -10,6 +10,8 @@ import Categories from '@/app/(store)/categories/page';
 import CategoryView from '@/app/(store)/category/[slug]/view';
 import ProductView from '@/app/(store)/product/[slug]/view';
 import SearchPage from '@/app/(store)/search/page';
+import ItemPage from '@/app/(store)/item/page';
+import Credits from '@/app/(store)/photo-credits/page';
 import Offers from '@/app/(store)/offers/page';
 import CartPage from '@/app/(store)/cart/page';
 import Checkout from '@/app/(store)/checkout/page';
@@ -21,7 +23,7 @@ import Info from '@/app/(store)/[page]/page';
 import Admin from '@/app/admin/page';
 
 const SIMPLE: Record<string, () => JSX.Element> = {
-  search: SearchPage, offers: Offers, cart: CartPage, checkout: Checkout,
+  item: ItemPage, 'photo-credits': Credits, search: SearchPage, offers: Offers, cart: CartPage, checkout: Checkout,
   'order-confirmation': Confirmation, 'upload-list': UploadList, login: Login,
 };
 

@@ -4,8 +4,8 @@
 // so the site works with zero backend. Swap these actions for Supabase calls in production
 // (see supabase/schema.sql and README.md).
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { PRODUCTS, type Product } from './data';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { CATEGORIES, PRODUCTS, type Product } from './data';
 import { SERVICE_AREAS, SITE, type ServiceArea } from './site';
 
 export type OrderStatus = 'Placed' | 'Packed' | 'Out for delivery' | 'Delivered' | 'Cancelled';
@@ -86,12 +86,29 @@ type Store = State & {
   deleteAccount: () => void;
   setLocation: (a: ServiceArea) => void;
   setOverride: (id: string, o: Overrides[string]) => void;
+  /** 'online' when the Netlify catalog API answers (live site); 'offline' in previews without a backend. */
+  api: 'loading' | 'online' | 'offline';
+  addProduct: (p: NewProduct, imageDataUrl: string) => Promise<{ ok: boolean; error?: string }>;
+  deleteProduct: (id: string) => Promise<{ ok: boolean; error?: string }>;
   setSettings: (s: Partial<Settings>) => void;
   toast: string | null;
   notify: (msg: string) => void;
 };
 
+export type NewProduct = { name: string; category: string; brand: string; unit: string; mrp: number; price: number; stock: number; description: string; bestseller: boolean };
+
 const Ctx = createContext<Store | null>(null);
+
+async function postAdmin(body: unknown): Promise<{ ok: boolean; error?: string; [k: string]: unknown }> {
+  try {
+    const res = await fetch('/admin/api/catalog', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error ?? (res.status === 401 ? 'Please sign in to the admin again.' : `Server error (${res.status})`) };
+    return { ok: true, ...data };
+  } catch {
+    return { ok: false, error: 'Could not reach the server.' };
+  }
+}
 
 const uid = (p: string) => p + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
 
@@ -121,9 +138,35 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (notify as any)._t = window.setTimeout(() => setToast(null), 2200);
   }, []);
 
+  // Catalog from the server: products added in the admin + price/stock edits (shared by all visitors).
+  const [api, setApi] = useState<'loading' | 'online' | 'offline'>('loading');
+  const [custom, setCustom] = useState<Product[]>([]);
+  const [serverOverrides, setServerOverrides] = useState<Overrides>({});
+  const syncTimer = useRef<number>();
+
+  const loadCatalog = useCallback(async () => {
+    try {
+      const res = await fetch('/api/catalog', { cache: 'no-store' });
+      if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) throw new Error();
+      const data = await res.json();
+      setCustom(
+        (data.products ?? []).map((p: Product) => {
+          const cat = CATEGORIES.find((c) => c.slug === p.category);
+          return { ...p, shape: cat?.shape ?? 'box', color: cat?.color ?? '#1f7a45', custom: true };
+        }),
+      );
+      setServerOverrides(data.overrides ?? {});
+      setApi('online');
+    } catch {
+      setApi('offline');
+    }
+  }, []);
+  useEffect(() => { loadCatalog(); }, [loadCatalog]);
+
+  const overrides = api === 'online' ? serverOverrides : state.overrides;
   const products = useMemo(
-    () => PRODUCTS.map((p) => ({ ...p, ...state.overrides[p.id] })),
-    [state.overrides],
+    () => [...PRODUCTS, ...custom].map((p) => ({ ...p, ...overrides[p.id] })),
+    [custom, overrides],
   );
   const productById = useCallback((id: string) => products.find((p) => p.id === id), [products]);
 
@@ -203,8 +246,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     logout: () => setState((s) => ({ ...s, user: null })),
     deleteAccount: () => setState((s) => ({ ...initial, location: s.location, settings: s.settings, overrides: s.overrides })),
     setLocation: (location) => setState((s) => ({ ...s, location })),
-    setOverride: (id, o) =>
-      setState((s) => ({ ...s, overrides: { ...s.overrides, [id]: { ...s.overrides[id], ...o } } })),
+    setOverride: (id, o) => {
+      if (api !== 'online') {
+        setState((s) => ({ ...s, overrides: { ...s.overrides, [id]: { ...s.overrides[id], ...o } } }));
+        return;
+      }
+      setServerOverrides((prev) => {
+        const next = { ...prev, [id]: { ...prev[id], ...o } };
+        window.clearTimeout(syncTimer.current);
+        syncTimer.current = window.setTimeout(async () => {
+          const r = await postAdmin({ action: 'overrides', overrides: next });
+          notify(r.ok ? 'Saved' : r.error ?? 'Could not save');
+        }, 700);
+        return next;
+      });
+    },
+    api,
+    addProduct: async (p, image) => {
+      const r = await postAdmin({ action: 'add', product: p, image });
+      if (r.ok) await loadCatalog();
+      return r;
+    },
+    deleteProduct: async (id) => {
+      const r = await postAdmin({ action: 'delete', id });
+      if (r.ok) await loadCatalog();
+      return r;
+    },
     setSettings: (st) => setState((s) => ({ ...s, settings: { ...s.settings, ...st } })),
   };
 

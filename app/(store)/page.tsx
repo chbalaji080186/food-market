@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import HeroSlider from '@/components/HeroSlider';
 import ProductRow from '@/components/ProductRow';
-import PackArt from '@/components/PackArt';
-import { GROUPS, categoriesInGroup, discountPct } from '@/lib/data';
+import { CategoryImage } from '@/components/ProductImage';
+import { GROUPS, categoriesInGroup, categoryImage, discountPct } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import { IconArrowRight, IconLeaf, IconShield, IconTag, IconTruck, IconUpload, IconWallet } from '@/components/Icons';
 
@@ -50,7 +50,7 @@ export default function Home() {
               {categoriesInGroup(g.slug).map((c) => (
                 <Link key={c.slug} href={`/category/${c.slug}/`} className="group text-center">
                   <div className="overflow-hidden rounded-2xl transition group-hover:-translate-y-1 group-hover:shadow-card">
-                    <PackArt shape={c.shape} color={c.color} name={c.name} brand="Food Market" className="aspect-square w-full" />
+                    <CategoryImage c={c} image={categoryImage(c.slug)} className="aspect-square w-full" />
                   </div>
                   <p className="mt-2 text-[13px] font-semibold leading-tight group-hover:text-brand-600">{c.name}</p>
                 </Link>

@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Logo from './Logo';
-import { CATEGORIES, GROUPS, categoriesInGroup, rupees } from '@/lib/data';
+import { CATEGORIES, GROUPS, categoriesInGroup, categoryImage, rupees } from '@/lib/data';
 import { SITE } from '@/lib/site';
 import { useStore } from '@/lib/store';
 import { IconCart, IconChevron, IconClock, IconGrid, IconHeart, IconPhone, IconPin, IconSearch, IconUser } from './Icons';
 import LocationModal from './LocationModal';
-import PackArt from './PackArt';
+import { CategoryImage } from './ProductImage';
 
 const HINTS = ['rice', 'milk', 'toor dal', 'detergent', 'chips', 'tea', 'onions'];
 
@@ -152,7 +152,7 @@ export default function Header() {
                   <div className="grid flex-1 grid-cols-4 gap-3 p-5">
                     {categoriesInGroup(activeGroup).map((c) => (
                       <Link key={c.slug} href={`/category/${c.slug}/`} onClick={() => setMega(false)} className="group flex items-center gap-3 rounded-xl p-2 hover:bg-brand-50">
-                        <PackArt shape={c.shape} color={c.color} name={c.name} brand="Food Market" className="h-14 w-14 shrink-0" />
+                        <CategoryImage c={c} image={categoryImage(c.slug)} className="h-14 w-14 shrink-0" />
                         <span className="text-[13px] font-semibold group-hover:text-brand-600">{c.name}</span>
                       </Link>
                     ))}

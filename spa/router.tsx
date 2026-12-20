@@ -24,7 +24,7 @@ export type Route =
   | { name: 'product'; slug: string } | { name: 'account' } | { name: 'admin' } | { name: 'page'; page: string }
   | { name: 'simple'; page: string };
 
-const SIMPLE = ['search', 'offers', 'cart', 'checkout', 'order-confirmation', 'upload-list', 'login'];
+const SIMPLE = ['item', 'photo-credits', 'search', 'offers', 'cart', 'checkout', 'order-confirmation', 'upload-list', 'login'];
 const INFO = ['about', 'help', 'contact', 'privacy', 'terms', 'refund-policy'];
 const ADMIN_TABS = ['dashboard', 'products', 'lists', 'delivery'];
 

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
-import PackArt from '@/components/PackArt';
-import { GROUPS, PRODUCTS, categoriesInGroup } from '@/lib/data';
+import { CategoryImage } from '@/components/ProductImage';
+import { GROUPS, PRODUCTS, categoriesInGroup, categoryImage } from '@/lib/data';
 
 export const metadata = { title: 'All Categories' };
 
@@ -16,7 +16,7 @@ export default function Categories() {
             <div className="grid grid-cols-4 gap-5">
               {categoriesInGroup(g.slug).map((c) => (
                 <Link key={c.slug} href={`/category/${c.slug}/`} className="card group flex items-center gap-4 p-4 hover:shadow-lg">
-                  <PackArt shape={c.shape} color={c.color} name={c.name} brand="Food Market" className="h-20 w-20 shrink-0" />
+                  <CategoryImage c={c} image={categoryImage(c.slug)} className="h-20 w-20 shrink-0" />
                   <span>
                     <span className="block font-semibold group-hover:text-brand-600">{c.name}</span>
                     <span className="text-sm text-ink/55">{PRODUCTS.filter((p) => p.category === c.slug).length} products</span>

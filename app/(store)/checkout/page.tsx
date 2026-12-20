@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import PageHeader from '@/components/PageHeader';
-import PackArt from '@/components/PackArt';
+import ProductImage from '@/components/ProductImage';
 import { IconCheck } from '@/components/Icons';
 import { rupees } from '@/lib/data';
 import { DELIVERY_SLOTS } from '@/lib/site';
@@ -163,7 +163,7 @@ export default function Checkout() {
                 <ul className="divide-y divide-black/5 rounded-xl border border-black/10">
                   {items.map(({ p, qty }) => (
                     <li key={p.id} className="flex items-center gap-3 px-4 py-3 text-sm">
-                      <PackArt shape={p.shape} color={p.color} name={p.name} brand={p.brand} className="h-12 w-12" />
+                      <ProductImage product={p} size={96} className="h-12 w-12" />
                       <span className="flex-1"><b>{p.name}</b> <span className="text-ink/55">· {p.unit} × {qty}</span></span>
                       <b>{rupees(p.price * qty)}</b>
                     </li>

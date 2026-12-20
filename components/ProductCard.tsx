@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import type { Product } from '@/lib/data';
-import { discountPct, rupees } from '@/lib/data';
+import { discountPct, productHref, rupees } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import { IconHeart } from './Icons';
-import PackArt from './PackArt';
+import ProductImage from './ProductImage';
 
 export function QtyStepper({ id, size = 'md' }: { id: string; size?: 'md' | 'lg' }) {
   const { cart, setQty, add, productById } = useStore();
@@ -43,8 +43,8 @@ export default function ProductCard({ product }: { product: Product }) {
       >
         <IconHeart filled={wished} className="h-5 w-5" />
       </button>
-      <Link href={`/product/${product.slug}/`} className="block">
-        <PackArt shape={product.shape} color={product.color} name={product.name} brand={product.brand} className="aspect-square w-full" />
+      <Link href={productHref(product)} className="block">
+        <ProductImage product={product} size={400} className="aspect-square w-full" />
         <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink/45">{product.brand}</p>
         <h3 className="line-clamp-2 min-h-[42px] font-sans text-[15px] font-semibold leading-snug group-hover:text-brand-600">{product.name}</h3>
         <p className="mt-0.5 text-sm text-ink/55">{product.unit}</p>

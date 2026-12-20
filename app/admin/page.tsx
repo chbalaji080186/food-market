@@ -6,7 +6,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { LogoMark } from '@/components/Logo';
-import PackArt from '@/components/PackArt';
+import ProductImage from '@/components/ProductImage';
 import { IconBox, IconGrid, IconTag, IconTruck, IconUpload } from '@/components/Icons';
 import { CATEGORIES, getCategory, rupees } from '@/lib/data';
 import { useStore, type OrderStatus } from '@/lib/store';
@@ -203,34 +203,131 @@ function Products() {
   const s = useStore();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
+  const [adding, setAdding] = useState(false);
   const list = s.products.filter((p) => (!cat || p.category === cat) && p.name.toLowerCase().includes(q.toLowerCase()));
+  const remove = async (id: string, name: string) => {
+    if (!window.confirm(`Delete “${name}” from the store? This cannot be undone.`)) return;
+    const r = await s.deleteProduct(id);
+    s.notify(r.ok ? 'Product deleted' : r.error ?? 'Could not delete');
+  };
   return (
     <>
       <H t="Products & Stock">
-        <input className="input w-60 bg-white" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" />
-        <select className="input w-56 bg-white" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category">
+        <input className="input w-56 bg-white" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" />
+        <select className="input w-52 bg-white" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category">
           <option value="">All categories</option>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
+        <button onClick={() => setAdding(true)} className="btn-primary">+ Add product</button>
       </H>
+      {s.api === 'offline' && (
+        <p className="mb-4 rounded-xl bg-accent-300/40 px-4 py-3 text-sm">
+          Preview mode: the store server isn’t reachable here, so adding products is off and edits stay in this browser. On the live site, changes are saved for all customers.
+        </p>
+      )}
+      {adding && <AddProduct onClose={() => setAdding(false)} />}
       <div className="card overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-brand-50 text-left text-xs uppercase tracking-wide text-ink/60"><tr><th className="px-5 py-3">Product</th><th>Category</th><th>MRP</th><th>Selling price</th><th>Stock</th><th className="pr-5">Best seller</th></tr></thead>
+          <thead className="bg-brand-50 text-left text-xs uppercase tracking-wide text-ink/60"><tr><th className="px-5 py-3">Product</th><th>Category</th><th>MRP</th><th>Selling price</th><th>Stock</th><th>Best seller</th><th className="pr-5" /></tr></thead>
           <tbody>
             {list.map((p) => (
               <tr key={p.id} className="border-t border-black/5">
-                <td className="px-5 py-2.5"><div className="flex items-center gap-3"><PackArt shape={p.shape} color={p.color} name={p.name} brand={p.brand} className="h-11 w-11" /><span><b>{p.name}</b><br /><span className="text-xs text-ink/50">{p.brand} · {p.unit}</span></span></div></td>
+                <td className="px-5 py-2.5"><div className="flex items-center gap-3"><ProductImage product={p} size={96} className="h-11 w-11 shrink-0" /><span><b>{p.name}</b>{p.custom && <span className="chip ml-2 bg-brand-100 text-brand-700">Added</span>}<br /><span className="text-xs text-ink/50">{p.brand} · {p.unit}</span></span></div></td>
                 <td className="text-ink/70">{getCategory(p.category)?.name}</td>
                 <td>{rupees(p.mrp)}</td>
                 <td><input type="number" min={1} max={p.mrp} className="input w-24 py-1.5" value={p.price} onChange={(e) => s.setOverride(p.id, { price: Math.max(1, Math.min(p.mrp, +e.target.value || 1)) })} aria-label={`Price of ${p.name}`} /></td>
                 <td><input type="number" min={0} className={`input w-24 py-1.5 ${p.stock < 10 ? 'border-red-300 bg-red-50' : ''}`} value={p.stock} onChange={(e) => s.setOverride(p.id, { stock: Math.max(0, +e.target.value || 0) })} aria-label={`Stock of ${p.name}`} /></td>
-                <td className="pr-5"><input type="checkbox" className="h-5 w-5 accent-brand-500" checked={p.bestseller} onChange={(e) => s.setOverride(p.id, { bestseller: e.target.checked })} aria-label={`Best seller ${p.name}`} /></td>
+                <td><input type="checkbox" className="h-5 w-5 accent-brand-500" checked={p.bestseller} onChange={(e) => s.setOverride(p.id, { bestseller: e.target.checked })} aria-label={`Best seller ${p.name}`} /></td>
+                <td className="pr-5 text-right">{p.custom && <button onClick={() => remove(p.id, p.name)} className="text-xs font-semibold text-red-600 hover:underline">Delete</button>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-ink/50">Changes apply to the storefront immediately. To add new products, extend lib/data.ts or the `products` table in Supabase.</p>
+      <p className="mt-3 text-xs text-ink/50">{s.api === 'online' ? 'Price, stock and best-seller changes are saved to the store automatically and show for all customers.' : 'Changes apply in this browser only.'}</p>
     </>
+  );
+}
+
+// Shrinks the photo in the browser before upload (max 1200px, JPEG) so uploads are fast and small.
+function resizeImage(file: File, max = 1200): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => reject(new Error('That file is not an image we can read.'));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function AddProduct({ onClose }: { onClose: () => void }) {
+  const s = useStore();
+  const blank = { name: '', category: CATEGORIES[0].slug, brand: '', unit: '', mrp: '', price: '', stock: '20', description: '', bestseller: false };
+  const [f, setF] = useState(blank);
+  const [image, setImage] = useState('');
+  const [err, setErr] = useState('');
+  const [saving, setSaving] = useState(false);
+  const set = (k: keyof typeof blank) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+
+  const pick = async (file?: File) => {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return setErr('Please choose a JPG, PNG or WebP photo.');
+    if (file.size > 15 * 1024 * 1024) return setErr('Photo is too large (max 15 MB before resizing).');
+    try { setErr(''); setImage(await resizeImage(file)); } catch (e) { setErr((e as Error).message); }
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const mrp = Number(f.mrp), price = Number(f.price);
+    if (!f.name.trim() || !f.unit.trim()) return setErr('Name and pack size are required.');
+    if (!(mrp > 0) || !(price > 0) || price > mrp) return setErr('Enter MRP and a selling price no higher than MRP.');
+    if (!image) return setErr('Please add a product photo.');
+    setSaving(true); setErr('');
+    const r = await s.addProduct({ ...f, name: f.name.trim(), unit: f.unit.trim(), brand: f.brand.trim(), description: f.description.trim(), mrp, price, stock: Number(f.stock) || 0 }, image);
+    setSaving(false);
+    if (!r.ok) return setErr(r.error ?? 'Could not save the product.');
+    s.notify(`“${f.name.trim()}” added to the store`);
+    onClose();
+  };
+
+  const field = 'input py-2';
+  return (
+    <form onSubmit={save} className="card mb-6 grid grid-cols-[220px_minmax(0,1fr)] gap-6 p-6">
+      <label className={`flex aspect-square cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed text-center text-sm ${image ? 'border-transparent' : 'border-black/15 hover:border-brand-500'}`}>
+        <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt="New product" className="h-full w-full object-cover" />
+        ) : (
+          <span className="p-4 text-ink/60"><b className="block text-brand-600">Upload photo</b>JPG, PNG or WebP. Square photos look best.</span>
+        )}
+      </label>
+      <div className="grid grid-cols-3 gap-4">
+        <div className="col-span-2"><label className="label" htmlFor="np-name">Product name *</label><input id="np-name" className={field} value={f.name} onChange={set('name')} placeholder="e.g. Fresh Carrot" /></div>
+        <div><label className="label" htmlFor="np-unit">Pack size *</label><input id="np-unit" className={field} value={f.unit} onChange={set('unit')} placeholder="e.g. 500 g" /></div>
+        <div><label className="label" htmlFor="np-cat">Category *</label><select id="np-cat" className={field} value={f.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></div>
+        <div><label className="label" htmlFor="np-brand">Brand</label><input id="np-brand" className={field} value={f.brand} onChange={set('brand')} placeholder="Food Market" /></div>
+        <div><label className="label" htmlFor="np-stock">Stock</label><input id="np-stock" type="number" min={0} className={field} value={f.stock} onChange={set('stock')} /></div>
+        <div><label className="label" htmlFor="np-mrp">MRP (₹) *</label><input id="np-mrp" type="number" min={1} className={field} value={f.mrp} onChange={set('mrp')} /></div>
+        <div><label className="label" htmlFor="np-price">Selling price (₹) *</label><input id="np-price" type="number" min={1} className={field} value={f.price} onChange={set('price')} /></div>
+        <label className="mt-7 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-500" checked={f.bestseller} onChange={(e) => setF({ ...f, bestseller: e.target.checked })} /> Show in Best Sellers</label>
+        <div className="col-span-3"><label className="label" htmlFor="np-desc">Description</label><textarea id="np-desc" rows={2} className={field} value={f.description} onChange={set('description')} /></div>
+        {err && <p className="col-span-3 rounded-lg bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700" role="alert">{err}</p>}
+        <div className="col-span-3 flex gap-3">
+          <button disabled={saving || s.api !== 'online'} className="btn-primary px-6">{saving ? 'Saving…' : 'Save product'}</button>
+          <button type="button" onClick={onClose} className="btn-ghost border border-black/10">Cancel</button>
+        </div>
+      </div>
+    </form>
   );
 }
 
