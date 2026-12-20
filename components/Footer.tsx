@@ -82,7 +82,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="container-site flex h-14 items-center justify-between text-xs text-white/60">
           <span>© 2026 Food Market. All rights reserved.</span>
-          <Link href="/admin/" className="hover:text-white">Store admin</Link>
+          <a href="/admin/" className="hover:text-white">Store admin</a>
         </div>
       </div>
     </footer>

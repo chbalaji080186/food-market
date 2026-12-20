@@ -81,6 +81,10 @@ supabase/schema.sql          production database schema with Row Level Security
 6. Protect `/admin` with a check on `profiles.is_admin`.
 7. Remove `output: 'export'` from `next.config.mjs` once you add API routes / server actions.
 
+## Admin login
+
+`/admin` is protected by a Netlify Edge Function (`netlify/edge-functions/admin-auth.ts`) using a username and password checked on Netlify's servers. Set `ADMIN_USER` and `ADMIN_PASSWORD` (mark it secret) in Netlify → Project configuration → Environment variables, then redeploy. Without them the admin page stays locked.
+
 ## Single-page build (one HTML file + JS + CSS)
 
 `npm run build:spa` writes `dist-spa/` (index.html, app.js, app.css) with hash-based routes (`#product-toor-dal-1-kg`, `#cart`, `#admin`). Use it for hosts that can only serve one page, such as a Claude artifact link. For your real domain, use the normal Next.js build below.
