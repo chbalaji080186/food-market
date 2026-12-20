@@ -367,11 +367,11 @@ export const PHOTOS: Record<string, Photo> = {
   "byUrl": "https://unsplash.com/photos/VRnf9ErHwUE"
  },
  "p055": {
-  "id": "qGOydoa1DeA",
-  "src": "https://images.unsplash.com/photo-1764149635098-17adac6c2e76?ixlib=rb-4.1.0",
-  "alt": "Small white packets with blue text on a light background",
-  "by": "Desiccant paks",
-  "byUrl": "https://unsplash.com/photos/qGOydoa1DeA"
+  "id": "AzkX_56p-KQ",
+  "src": "https://images.unsplash.com/photo-1609840112990-4265448268d1?ixlib=rb-4.1.0",
+  "alt": "white tissue paper in blue box",
+  "by": "Diana Polekhina",
+  "byUrl": "https://unsplash.com/photos/AzkX_56p-KQ"
  }
 };
 
