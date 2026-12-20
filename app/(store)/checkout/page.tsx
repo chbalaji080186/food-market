@@ -53,12 +53,17 @@ export default function Checkout() {
     setStep(step + 1);
   };
 
-  const place = () => {
+  const place = async () => {
     const addr = s.addresses.find((a) => a.id === addrId)!;
     setPlacing(true);
-    // Production: create a Razorpay order on the server for UPI, verify the signature, then save the order in Supabase.
-    const order = s.placeOrder({ address: addr, slot, payment });
-    router.push(`/order-confirmation/?id=${order.id}`);
+    setErr('');
+    // UPI is simulated for now. For real payments, create a Razorpay order on the server and verify it before saving.
+    const r = await s.placeOrder({ address: addr, slot, payment });
+    if (!r.ok || !r.order) {
+      setPlacing(false);
+      return setErr(r.error ?? 'Could not place the order. Please try again.');
+    }
+    router.push(`/order-confirmation/?id=${r.order.id}`);
   };
 
   const items = Object.entries(s.cart).map(([id, qty]) => ({ p: s.productById(id)!, qty })).filter((x) => x.p);

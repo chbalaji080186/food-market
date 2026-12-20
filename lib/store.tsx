@@ -23,6 +23,8 @@ export type Order = {
   payment: 'COD' | 'UPI';
   status: OrderStatus;
   customer: string;
+  /** Private key that lets this browser look up the order's live status on the server. */
+  token?: string;
 };
 export type UploadedList = {
   id: string;
@@ -74,12 +76,20 @@ type Store = State & {
   cartCount: number;
   cartSubtotal: number;
   deliveryFee: number;
-  placeOrder: (o: Omit<Order, 'id' | 'createdAt' | 'status' | 'items' | 'subtotal' | 'deliveryFee' | 'total' | 'customer'>) => Order;
+  placeOrder: (o: Omit<Order, 'id' | 'createdAt' | 'status' | 'items' | 'subtotal' | 'deliveryFee' | 'total' | 'customer'>) => Promise<{ ok: boolean; order?: Order; error?: string }>;
+  refreshMyOrders: () => Promise<void>;
+  cancelOrder: (id: string) => Promise<void>;
+  /** Admin view (live site: all customers' orders and lists from the server). */
+  adminOrders: Order[];
+  adminLists: UploadedList[];
+  loadAdmin: () => Promise<void>;
+  adminSetOrderStatus: (id: string, s: OrderStatus) => Promise<void>;
+  adminSetListStatus: (id: string, s: UploadedList['status']) => Promise<void>;
   setOrderStatus: (id: string, s: OrderStatus) => void;
   addOrders: (o: Order[]) => void;
   saveAddress: (a: Omit<Address, 'id'> & { id?: string }) => Address;
   removeAddress: (id: string) => void;
-  addList: (l: Omit<UploadedList, 'id' | 'createdAt' | 'status'>) => UploadedList;
+  addList: (l: Omit<UploadedList, 'id' | 'createdAt' | 'status'>) => Promise<{ ok: boolean; id?: string; error?: string }>;
   setListStatus: (id: string, s: UploadedList['status']) => void;
   login: (u: User) => void;
   logout: () => void;
@@ -98,6 +108,17 @@ type Store = State & {
 export type NewProduct = { name: string; category: string; brand: string; unit: string; mrp: number; price: number; stock: number; description: string; bestseller: boolean };
 
 const Ctx = createContext<Store | null>(null);
+
+async function call(url: string, body?: unknown): Promise<{ ok: boolean; error?: string; [k: string]: any }> {
+  try {
+    const res = await fetch(url, body === undefined ? { cache: 'no-store', credentials: 'same-origin' } : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error ?? (res.status === 401 ? 'Please sign in to the admin again.' : `Server error (${res.status})`) };
+    return { ok: true, ...data };
+  } catch {
+    return { ok: false, error: 'Could not reach the server. Check your internet connection.' };
+  }
+}
 
 async function postAdmin(body: unknown): Promise<{ ok: boolean; error?: string; [k: string]: unknown }> {
   try {
@@ -142,6 +163,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [api, setApi] = useState<'loading' | 'online' | 'offline'>('loading');
   const [custom, setCustom] = useState<Product[]>([]);
   const [serverOverrides, setServerOverrides] = useState<Overrides>({});
+  const [serverSettings, setServerSettings] = useState<Settings | null>(null);
+  const [adminOrders, setAdminOrders] = useState<Order[]>([]);
+  const [adminLists, setAdminLists] = useState<UploadedList[]>([]);
+  const settingsTimer = useRef<number>();
   const syncTimer = useRef<number>();
 
   const loadCatalog = useCallback(async () => {
@@ -156,6 +181,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
       );
       setServerOverrides(data.overrides ?? {});
+      const st = await fetch('/api/settings', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (st) setServerSettings(st);
       setApi('online');
     } catch {
       setApi('offline');
@@ -164,6 +191,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { loadCatalog(); }, [loadCatalog]);
 
   const overrides = api === 'online' ? serverOverrides : state.overrides;
+  const settings: Settings = api === 'online' && serverSettings ? serverSettings : state.settings;
   const products = useMemo(
     () => [...PRODUCTS, ...custom].map((p) => ({ ...p, ...overrides[p.id] })),
     [custom, overrides],
@@ -172,10 +200,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const cartSubtotal = Object.entries(state.cart).reduce((s, [id, q]) => s + (productById(id)?.price ?? 0) * q, 0);
   const cartCount = Object.values(state.cart).reduce((s, q) => s + q, 0);
-  const deliveryFee = cartSubtotal === 0 || cartSubtotal >= state.settings.freeDeliveryAbove ? 0 : state.settings.deliveryFee;
+  const deliveryFee = cartSubtotal === 0 || cartSubtotal >= settings.freeDeliveryAbove ? 0 : settings.deliveryFee;
 
   const store: Store = {
     ...state,
+    settings,
     ready,
     products,
     productById,
@@ -202,7 +231,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return { ...s, wishlist: has ? s.wishlist.filter((w) => w !== id) : [...s.wishlist, id] };
       }),
     clearCart: () => setState((s) => ({ ...s, cart: {} })),
-    placeOrder: (o) => {
+    placeOrder: async (o) => {
       const items: OrderItem[] = Object.entries(state.cart).map(([id, qty]) => {
         const p = productById(id)!;
         return { id, name: p.name, unit: p.unit, price: p.price, qty };
@@ -218,8 +247,60 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         status: 'Placed',
         customer: state.user?.name || o.address.name,
       };
-      setState((s) => ({ ...s, orders: [order, ...s.orders], cart: {} }));
-      return order;
+      if (api !== 'online') {
+        setState((s) => ({ ...s, orders: [order, ...s.orders], cart: {} }));
+        return { ok: true, order };
+      }
+      // Live site: the server re-checks prices and stock and stores the order for the admin.
+      const r = await call('/api/orders', {
+        items: items.map((i) => ({ id: i.id, qty: i.qty })),
+        address: o.address, slot: o.slot, payment: o.payment, customer: order.customer,
+      });
+      if (!r.ok) return { ok: false, error: r.error };
+      const saved = r.order as Order;
+      setState((s) => ({ ...s, orders: [saved, ...s.orders], cart: {} }));
+      return { ok: true, order: saved };
+    },
+    refreshMyOrders: async () => {
+      const mine = state.orders.filter((o) => o.token).map((o) => ({ id: o.id, token: o.token }));
+      if (api !== 'online' || !mine.length) return;
+      const r = await call('/api/orders/status', { orders: mine });
+      if (!r.ok) return;
+      const live = new Map((r.orders as Order[]).map((o) => [o.id, o.status]));
+      setState((s) => ({ ...s, orders: s.orders.map((o) => (live.has(o.id) ? { ...o, status: live.get(o.id)! } : o)) }));
+    },
+    cancelOrder: async (id) => {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      if (api !== 'online' || !o.token) {
+        setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === id ? { ...x, status: 'Cancelled' } : x)) }));
+        return;
+      }
+      const r = await call('/api/orders/status', { orders: [{ id, token: o.token }], cancel: id });
+      const st = r.ok ? (r.orders as Order[])[0]?.status : undefined;
+      if (st) setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === id ? { ...x, status: st } : x)) }));
+      notify(st === 'Cancelled' ? 'Order cancelled' : 'This order is already being packed. Please call us to cancel.');
+    },
+    adminOrders,
+    adminLists,
+    loadAdmin: async () => {
+      if (api !== 'online') return;
+      const [o, l] = await Promise.all([call('/admin/api/orders'), call('/admin/api/lists')]);
+      if (o.ok) setAdminOrders(o.orders);
+      if (l.ok) setAdminLists(l.lists);
+      if (!o.ok || !l.ok) notify(o.error ?? l.error ?? 'Could not load orders');
+    },
+    adminSetOrderStatus: async (id, status) => {
+      if (api !== 'online') return store.setOrderStatus(id, status);
+      setAdminOrders((list) => list.map((o) => (o.id === id ? { ...o, status } : o)));
+      const r = await call('/admin/api/orders', { id, status });
+      notify(r.ok ? `Order ${id}: ${status}` : r.error ?? 'Could not update');
+    },
+    adminSetListStatus: async (id, status) => {
+      if (api !== 'online') return store.setListStatus(id, status);
+      setAdminLists((list) => list.map((l) => (l.id === id ? { ...l, status } : l)));
+      const r = await call('/admin/api/lists', { id, status });
+      if (!r.ok) notify(r.error ?? 'Could not update');
     },
     addOrders: (list) => setState((s) => ({ ...s, orders: [...list, ...s.orders] })),
     setOrderStatus: (id, status) =>
@@ -235,10 +316,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return addr;
     },
     removeAddress: (id) => setState((s) => ({ ...s, addresses: s.addresses.filter((a) => a.id !== id) })),
-    addList: (l) => {
+    addList: async (l) => {
+      if (api === 'online') {
+        const r = await call('/api/lists', l);
+        return r.ok ? { ok: true, id: r.id } : { ok: false, error: r.error };
+      }
       const list: UploadedList = { ...l, id: uid('L'), createdAt: new Date().toISOString(), status: 'New' };
-      setState((s) => ({ ...s, lists: [list, ...s.lists] }));
-      return list;
+      try {
+        setState((s) => ({ ...s, lists: [list, ...s.lists] }));
+      } catch {
+        return { ok: false, error: 'Could not save the list. Please try a smaller photo.' };
+      }
+      return { ok: true, id: list.id };
     },
     setListStatus: (id, status) =>
       setState((s) => ({ ...s, lists: s.lists.map((l) => (l.id === id ? { ...l, status } : l)) })),
@@ -272,7 +361,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (r.ok) await loadCatalog();
       return r;
     },
-    setSettings: (st) => setState((s) => ({ ...s, settings: { ...s.settings, ...st } })),
+    setSettings: (st) => {
+      if (api !== 'online' || !serverSettings) {
+        setState((s) => ({ ...s, settings: { ...s.settings, ...st } }));
+        return;
+      }
+      const next = { ...serverSettings, ...st };
+      setServerSettings(next);
+      window.clearTimeout(settingsTimer.current);
+      settingsTimer.current = window.setTimeout(async () => {
+        const r = await call('/admin/api/settings', next);
+        notify(r.ok ? 'Delivery settings saved' : r.error ?? 'Could not save settings');
+      }, 700);
+    },
   };
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;

@@ -33,6 +33,11 @@ export default function Admin() {
     const read = () => { const h = location.hash.slice(1).replace(/^admin-/, '') as Tab; if (TABS.some((t) => t[0] === h)) setTab(h); };
     read(); addEventListener('hashchange', read); return () => removeEventListener('hashchange', read);
   }, []);
+  useEffect(() => {
+    if (s.api === 'online') s.loadAdmin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.api]);
+  const lists = s.api === 'online' ? s.adminLists : s.lists;
   const go = (t: Tab) => { setTab(t); history.replaceState(null, '', `#admin-${t}`); };
 
   return (
@@ -45,8 +50,8 @@ export default function Admin() {
         {TABS.map(([k, l, I]) => (
           <button key={k} onClick={() => go(k)} className={`mb-1 flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold ${tab === k ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/5'}`}>
             <I className="h-5 w-5" /> {l}
-            {k === 'lists' && s.lists.filter((x) => x.status === 'New').length > 0 && (
-              <span className="ml-auto rounded-full bg-accent-400 px-2 text-xs text-ink">{s.lists.filter((x) => x.status === 'New').length}</span>
+            {k === 'lists' && lists.filter((x) => x.status === 'New').length > 0 && (
+              <span className="ml-auto rounded-full bg-accent-400 px-2 text-xs text-ink">{lists.filter((x) => x.status === 'New').length}</span>
             )}
           </button>
         ))}
@@ -64,15 +69,22 @@ export default function Admin() {
   );
 }
 
+/** Orders and lists: from the server on the live site, from this browser in preview mode. */
+function useAdminData() {
+  const s = useStore();
+  const online = s.api === 'online';
+  return { s, online, orders: online ? s.adminOrders : s.orders, lists: online ? s.adminLists : s.lists };
+}
+
 function H({ t, children }: { t: string; children?: React.ReactNode }) {
   return <div className="mb-6 flex items-center justify-between"><h1 className="text-3xl font-semibold">{t}</h1><div className="flex gap-2">{children}</div></div>;
 }
 
 function Dashboard({ go }: { go: (t: Tab) => void }) {
-  const s = useStore();
-  const live = s.orders.filter((o) => o.status !== 'Cancelled');
+  const { s, online, orders, lists } = useAdminData();
+  const live = orders.filter((o) => o.status !== 'Cancelled');
   const revenue = live.reduce((t, o) => t + o.total, 0);
-  const pending = s.orders.filter((o) => ['Placed', 'Packed', 'Out for delivery'].includes(o.status)).length;
+  const pending = orders.filter((o) => ['Placed', 'Packed', 'Out for delivery'].includes(o.status)).length;
   const low = s.products.filter((p) => p.stock < 10);
   const sold = useMemo(() => {
     const m: Record<string, number> = {};
@@ -83,12 +95,12 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
 
   return (
     <>
-      <H t="Dashboard"><SampleData /></H>
+      <H t="Dashboard">{online ? <button onClick={() => s.loadAdmin()} className="btn-outline bg-white">Refresh</button> : <SampleData />}</H>
       <div className="grid grid-cols-4 gap-5">
         {[
           ['Revenue', rupees(revenue), `${live.length} orders`],
           ['Open orders', String(pending), 'Placed, packed or on the way'],
-          ['New lists', String(s.lists.filter((l) => l.status === 'New').length), 'Waiting for a call back'],
+          ['New lists', String(lists.filter((l) => l.status === 'New').length), 'Waiting for a call back'],
           ['Low stock', String(low.length), 'Products under 10 units'],
         ].map(([l, v, sub]) => (
           <div key={l} className="card p-6"><p className="text-sm font-semibold text-ink/55">{l}</p><p className="mt-1 text-4xl font-bold">{v}</p><p className="mt-1 text-xs text-ink/50">{sub}</p></div>
@@ -97,9 +109,9 @@ function Dashboard({ go }: { go: (t: Tab) => void }) {
       <div className="mt-6 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6">
         <div className="card p-6">
           <div className="mb-4 flex justify-between"><h2 className="font-sans text-lg font-bold">Recent orders</h2><button onClick={() => go('orders')} className="text-sm font-semibold text-brand-600">View all</button></div>
-          {s.orders.length === 0 ? <p className="py-8 text-center text-sm text-ink/55">No orders yet. Place one from the store, or add sample data.</p> : (
+          {orders.length === 0 ? <p className="py-8 text-center text-sm text-ink/55">{online ? 'No orders yet. New orders from customers will appear here.' : 'No orders yet. Place one from the store, or add sample data.'}</p> : (
             <table className="w-full text-sm"><tbody>
-              {s.orders.slice(0, 6).map((o) => (
+              {orders.slice(0, 6).map((o) => (
                 <tr key={o.id} className="border-t border-black/5"><td className="py-2.5 font-semibold">{o.id}</td><td>{o.customer}</td><td>{rupees(o.total)}</td><td className="text-right"><span className={`chip ${badge[o.status]}`}>{o.status}</span></td></tr>
               ))}
             </tbody></table>
@@ -149,9 +161,9 @@ function toCsv(rows: (string | number)[][]) {
 }
 
 function Orders() {
-  const s = useStore();
+  const { s, online, orders } = useAdminData();
   const [filter, setFilter] = useState<string>('All');
-  const list = s.orders.filter((o) => filter === 'All' || o.status === filter);
+  const list = orders.filter((o) => filter === 'All' || o.status === filter);
   const csv = () => toCsv([
     ['Order ID', 'Date', 'Customer', 'Phone', 'Area', 'Items', 'Total', 'Payment', 'Slot', 'Status'],
     ...list.map((o) => [o.id, o.createdAt, o.customer, o.address.phone, o.address.area, o.items.map((i) => `${i.name} x${i.qty}`).join('; '), o.total, o.payment, o.slot, o.status]),
@@ -166,6 +178,7 @@ function Orders() {
   return (
     <>
       <H t="Orders">
+        {online && <button onClick={() => s.loadAdmin()} className="btn-ghost border border-black/10 bg-white">Refresh</button>}
         <select className="input w-48 bg-white" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by status">
           <option>All</option>{STATUSES.map((x) => <option key={x}>{x}</option>)}
         </select>
@@ -186,7 +199,7 @@ function Orders() {
                 <td className="py-3">{o.payment}</td>
                 <td className="py-3 font-bold">{rupees(o.total)}</td>
                 <td className="py-3 pr-5">
-                  <select value={o.status} onChange={(e) => s.setOrderStatus(o.id, e.target.value as OrderStatus)} className={`rounded-lg border-0 px-2 py-1.5 text-xs font-bold ${badge[o.status]}`} aria-label={`Status of ${o.id}`}>
+                  <select value={o.status} onChange={(e) => s.adminSetOrderStatus(o.id, e.target.value as OrderStatus)} className={`rounded-lg border-0 px-2 py-1.5 text-xs font-bold ${badge[o.status]}`} aria-label={`Status of ${o.id}`}>
                     {STATUSES.map((x) => <option key={x}>{x}</option>)}
                   </select>
                 </td>
@@ -332,15 +345,15 @@ function AddProduct({ onClose }: { onClose: () => void }) {
 }
 
 function Lists() {
-  const s = useStore();
+  const { s, online, lists } = useAdminData();
   const [open, setOpen] = useState<string | null>(null);
-  const cur = s.lists.find((l) => l.id === open);
+  const cur = lists.find((l) => l.id === open);
   return (
     <>
-      <H t="Uploaded Lists" />
-      {s.lists.length === 0 ? <div className="card p-14 text-center text-ink/55">No lists yet. Customers upload them from the “Upload List” page.</div> : (
+      <H t="Uploaded Lists">{online && <button onClick={() => s.loadAdmin()} className="btn-ghost border border-black/10 bg-white">Refresh</button>}</H>
+      {lists.length === 0 ? <div className="card p-14 text-center text-ink/55">No lists yet. Customers upload them from the “Upload List” page.</div> : (
         <div className="grid grid-cols-3 gap-5">
-          {s.lists.map((l) => (
+          {lists.map((l) => (
             <div key={l.id} className="card overflow-hidden">
               <button onClick={() => setOpen(l.id)} className="block w-full bg-black/5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -350,7 +363,7 @@ function Lists() {
                 <div className="flex items-center justify-between"><b>{l.name}</b><span className={`chip ${badge[l.status]}`}>{l.status}</span></div>
                 <p className="text-sm text-ink/60">{l.phone} · {new Date(l.createdAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })}</p>
                 {l.note && <p className="mt-2 text-sm text-ink/75">“{l.note}”</p>}
-                <select value={l.status} onChange={(e) => s.setListStatus(l.id, e.target.value as any)} className="input mt-3 py-2" aria-label="List status">
+                <select value={l.status} onChange={(e) => s.adminSetListStatus(l.id, e.target.value as any)} className="input mt-3 py-2" aria-label="List status">
                   <option>New</option><option>In progress</option><option>Order created</option>
                 </select>
               </div>

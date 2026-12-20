@@ -42,17 +42,17 @@ export default function UploadList() {
     setImage(await compress(f));
   };
 
-  const submit = (e: React.FormEvent) => {
+  const [sending, setSending] = useState(false);
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!image) return setErr('Please add a photo of your list.');
     if (!name.trim() || !/^\d{10}$/.test(phone)) return setErr('Enter your name and a 10-digit phone number.');
-    try {
-      const l = s.addList({ name, phone, note, image });
-      setDone(l.id);
-      setImage(''); setNote('');
-    } catch {
-      setErr('Could not save the list. Please try a smaller photo.');
-    }
+    setSending(true); setErr('');
+    const r = await s.addList({ name, phone, note, image });
+    setSending(false);
+    if (!r.ok || !r.id) return setErr(r.error ?? 'Could not send the list. Please try again.');
+    setDone(r.id);
+    setImage(''); setNote('');
   };
 
   return (
@@ -92,7 +92,7 @@ export default function UploadList() {
             </div>
             <div><label className="label" htmlFor="ul-note">Notes (optional)</label><textarea id="ul-note" rows={3} className="input" placeholder="Preferred brands, delivery time, substitutes…" value={note} onChange={(e) => setNote(e.target.value)} /></div>
             {err && <p className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700" role="alert">{err}</p>}
-            <button className="btn-primary w-full py-3 text-base">Send my list</button>
+            <button disabled={sending} className="btn-primary w-full py-3 text-base">{sending ? 'Sending…' : 'Send my list'}</button>
           </form>
         )}
 

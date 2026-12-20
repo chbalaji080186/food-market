@@ -23,6 +23,11 @@ export default function Account() {
   const [tab, setTab] = useState<Tab>('profile');
 
   useEffect(() => {
+    if (s.api === 'online') s.refreshMyOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.api]);
+
+  useEffect(() => {
     const read = () => {
       const h = window.location.hash.slice(1).replace(/^account-/, '') as Tab;
       if (TABS.some((t) => t[0] === h)) setTab(h);
@@ -91,7 +96,7 @@ export default function Account() {
                         onClick={() => { o.items.forEach((i) => s.setQty(i.id, (s.cart[i.id] ?? 0) + i.qty)); s.notify('Items added to cart'); }}
                         className="btn-outline py-2"
                       >Reorder</button>
-                      {o.status === 'Placed' && <button onClick={() => s.setOrderStatus(o.id, 'Cancelled')} className="btn-ghost border border-black/10 py-2">Cancel order</button>}
+                      {o.status === 'Placed' && <button onClick={() => s.cancelOrder(o.id)} className="btn-ghost border border-black/10 py-2">Cancel order</button>}
                     </div>
                   </div>
                 );
