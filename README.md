@@ -1,4 +1,4 @@
-# Food Market — grocery e-commerce website
+# SVS Mart — grocery e-commerce website
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/8858f732-77bf-41f5-bdeb-1656c85be7f9/deploy-status)](https://app.netlify.com/projects/food-market-grocery/deploys)
 

@@ -45,7 +45,7 @@ export default function Admin() {
       <aside className="flex flex-col bg-brand-900 p-4 text-white">
         <div className="mb-8 flex items-center gap-2.5 px-2 pt-2">
           <LogoMark className="h-9 w-9" />
-          <span className="leading-tight"><b className="block font-display text-lg">Food Market</b><span className="text-xs text-white/60">Store admin</span></span>
+          <span className="leading-tight"><b className="block font-display text-lg">SVS Mart</b><span className="text-xs text-white/60">Store admin</span></span>
         </div>
         {TABS.map(([k, l, I]) => (
           <button key={k} onClick={() => go(k)} className={`mb-1 flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold ${tab === k ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/5'}`}>
@@ -328,7 +328,7 @@ function AddProduct({ onClose }: { onClose: () => void }) {
         <div className="col-span-2"><label className="label" htmlFor="np-name">Product name *</label><input id="np-name" className={field} value={f.name} onChange={set('name')} placeholder="e.g. Fresh Carrot" /></div>
         <div><label className="label" htmlFor="np-unit">Pack size *</label><input id="np-unit" className={field} value={f.unit} onChange={set('unit')} placeholder="e.g. 500 g" /></div>
         <div><label className="label" htmlFor="np-cat">Category *</label><select id="np-cat" className={field} value={f.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></div>
-        <div><label className="label" htmlFor="np-brand">Brand</label><input id="np-brand" className={field} value={f.brand} onChange={set('brand')} placeholder="Food Market" /></div>
+        <div><label className="label" htmlFor="np-brand">Brand</label><input id="np-brand" className={field} value={f.brand} onChange={set('brand')} placeholder="SVS Mart" /></div>
         <div><label className="label" htmlFor="np-stock">Stock</label><input id="np-stock" type="number" min={0} className={field} value={f.stock} onChange={set('stock')} /></div>
         <div><label className="label" htmlFor="np-mrp">MRP (₹) *</label><input id="np-mrp" type="number" min={1} className={field} value={f.mrp} onChange={set('mrp')} /></div>
         <div><label className="label" htmlFor="np-price">Selling price (₹) *</label><input id="np-price" type="number" min={1} className={field} value={f.price} onChange={set('price')} /></div>

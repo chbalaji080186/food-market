@@ -44,7 +44,7 @@ export default function LocationModal({ open, onClose }: { open: boolean; onClos
             </button>
           )}
           <LogoMark className="mb-4 h-12 w-12" />
-          <h2 id="loc-title" className="text-3xl font-semibold">Welcome to Food Market</h2>
+          <h2 id="loc-title" className="text-3xl font-semibold">Welcome to SVS Mart</h2>
           <p className="mt-1 text-white/85">Where should we deliver? We’ll show products and delivery times for your area.</p>
         </div>
         <div className="space-y-4 p-8">

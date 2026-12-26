@@ -1,10 +1,10 @@
 // Store details — replace these sample values with your real business information.
 export const SITE = {
-  name: 'Food Market',
-  tagline: 'Fresh groceries at your doorstep',
+  name: 'SVS Mart',
+  tagline: 'Shop Smart… Live Better…',
   address: '12 Market Road, Your City – 500001, India',
   phone: '+91 90000 00000',
-  email: 'care@foodmarket.example',
+  email: 'care@svsmart.example',
   deliveryHours: '8:00 AM – 9:00 PM, all days',
   freeDeliveryAbove: 499,
   deliveryFee: 30,

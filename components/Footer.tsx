@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="space-y-4">
           <Logo light />
           <p className="max-w-xs text-white/70">
-            Food Market is your neighbourhood grocery store — fresh produce, daily staples, household and personal care, delivered fast.
+            SVS Mart is your neighbourhood grocery store — fresh produce, daily staples, household and personal care, delivered fast.
           </p>
           <p className="flex gap-2"><IconPin className="h-5 w-5 shrink-0 text-accent-300" /> {SITE.address}</p>
           <p className="flex gap-2"><IconClock className="h-5 w-5 shrink-0 text-accent-300" /> {SITE.deliveryHours}</p>
@@ -81,7 +81,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="container-site flex h-14 items-center justify-between text-xs text-white/60">
-          <span>© 2026 Food Market. All rights reserved.</span>
+          <span>© 2026 SVS Mart. All rights reserved.</span>
           <a href="/admin/" className="hover:text-white">Store admin</a>
         </div>
       </div>

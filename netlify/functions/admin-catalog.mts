@@ -33,7 +33,7 @@ export default async (req: Request, context: Context) => {
     await store.set(`img/${id}`, bytes, { metadata: { contentType: m[1] } });
     const product: CustomProduct = {
       id, slug: `${slugify(name)}-${id}`, name, category, unit, mrp, price, stock,
-      brand: text(p.brand, 40) || 'Food Market',
+      brand: text(p.brand, 40) || 'SVS Mart',
       description: text(p.description, 600) || `${name} (${unit}).`,
       image: `/api/image/${id}`, bestseller: !!p.bestseller, custom: true,
     };

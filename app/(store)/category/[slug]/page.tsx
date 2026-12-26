@@ -9,7 +9,7 @@ export function generateStaticParams() {
 }
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const c = getCategory(params.slug);
-  return { title: c ? `Buy ${c.name} Online` : 'Category', description: c ? `Shop ${c.name} at Food Market with fast local delivery.` : undefined };
+  return { title: c ? `Buy ${c.name} Online` : 'Category', description: c ? `Shop ${c.name} at SVS Mart with fast local delivery.` : undefined };
 }
 
 export default function Page({ params }: { params: { slug: string } }) {

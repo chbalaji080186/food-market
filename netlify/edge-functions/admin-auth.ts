@@ -34,7 +34,7 @@ export default async (req: Request, context: { next: () => Promise<Response> }) 
 
   return new Response('Login required', {
     status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="Food Market Admin", charset="UTF-8"', 'Cache-Control': 'no-store' },
+    headers: { 'WWW-Authenticate': 'Basic realm="SVS Mart Admin", charset="UTF-8"', 'Cache-Control': 'no-store' },
   });
 };
 

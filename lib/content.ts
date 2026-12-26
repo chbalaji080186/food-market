@@ -1,4 +1,4 @@
-// Original policy and help text for Food Market. Review with your legal advisor before going live.
+// Original policy and help text for SVS Mart. Review with your legal advisor before going live.
 import { SITE } from './site';
 
 export type InfoPage = { title: string; intro: string; sections: [string, string[]][] };

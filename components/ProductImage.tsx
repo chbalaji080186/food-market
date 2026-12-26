@@ -21,5 +21,5 @@ export default function ProductImage({
 
 /** Category tile: a product photo from the category, or the illustration. */
 export function CategoryImage({ c, image, className = '' }: { c: { name: string; shape: Product['shape']; color: string }; image?: string; className?: string }) {
-  return <ProductImage product={{ name: c.name, brand: 'Food Market', shape: c.shape, color: c.color, image }} size={300} className={className} />;
+  return <ProductImage product={{ name: c.name, brand: 'SVS Mart', shape: c.shape, color: c.color, image }} size={300} className={className} />;
 }

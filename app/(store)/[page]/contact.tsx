@@ -54,7 +54,7 @@ export default function ContactView() {
               <circle cx="260" cy="120" r="46" fill="#1f7a45" opacity=".15" />
               <path d="M260 120 c-16-18-24-30-24-42a24 24 0 0 1 48 0c0 12-8 24-24 42Z" fill="#1f7a45" />
               <circle cx="260" cy="78" r="9" fill="#ffc93c" />
-              <text x="290" y="100" fontSize="16" fontWeight="700" fill="#11512e">Food Market</text>
+              <text x="290" y="100" fontSize="16" fontWeight="700" fill="#11512e">SVS Mart</text>
             </svg>
           </div>
           <div className="card space-y-4 p-7 text-[15px]">
