@@ -1,10 +1,15 @@
-// Store details — replace these sample values with your real business information.
+// Store and business details shown across the site (footer, contact page, policies).
 export const SITE = {
   name: 'SVS Mart',
   tagline: 'Shop Smart… Live Better…',
-  address: '12 Market Road, Your City – 500001, India',
-  phone: '+91 90000 00000',
-  email: 'care@svsmart.example',
+  /** Registered trade name of the business that runs the store. */
+  legalName: 'HIMA CREAM',
+  gstin: '37AUKPN4095J2ZZ',
+  fssai: '10120009000588',
+  address: 'D.No. 25-12-183, Revenue Colony, A.K. Nagar, Dargamitta, SPSR Nellore District, Nellore – 524004, Andhra Pradesh',
+  phone: '+91 93468 27241',
+  phoneHref: '+919346827241',
+  email: 'himacream0861@gmail.com',
   deliveryHours: '8:00 AM – 9:00 PM, all days',
   freeDeliveryAbove: 499,
   deliveryFee: 30,

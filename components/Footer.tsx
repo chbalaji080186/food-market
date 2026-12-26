@@ -24,7 +24,7 @@ export default function Footer() {
           </p>
           <p className="flex gap-2"><IconPin className="h-5 w-5 shrink-0 text-accent-300" /> {SITE.address}</p>
           <p className="flex gap-2"><IconClock className="h-5 w-5 shrink-0 text-accent-300" /> {SITE.deliveryHours}</p>
-          <p className="flex gap-2"><IconPhone className="h-5 w-5 shrink-0 text-accent-300" /> {SITE.phone} · {SITE.email}</p>
+          <p className="flex gap-2"><IconPhone className="h-5 w-5 shrink-0 text-accent-300" /> <span>{SITE.phone}<br />{SITE.email}</span></p>
         </div>
         <div>
           <h3 className={col}>Categories</h3>
@@ -80,8 +80,10 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-site flex h-14 items-center justify-between text-xs text-white/60">
-          <span>© 2026 SVS Mart. All rights reserved.</span>
+        <div className="container-site flex min-h-14 flex-wrap items-center justify-between gap-2 py-3 text-xs text-white/60">
+          <span>
+            © 2026 {SITE.name}. Operated by <b className="font-semibold text-white/80">{SITE.legalName}</b> · GSTIN {SITE.gstin} · FSSAI Lic. No. {SITE.fssai}
+          </span>
           <a href="/admin/" className="hover:text-white">Store admin</a>
         </div>
       </div>

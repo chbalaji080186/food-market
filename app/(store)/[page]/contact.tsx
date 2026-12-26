@@ -59,8 +59,16 @@ export default function ContactView() {
           </div>
           <div className="card space-y-4 p-7 text-[15px]">
             <p className="flex gap-3"><IconPin className="h-5 w-5 shrink-0 text-brand-500" /> {SITE.address}</p>
-            <p className="flex gap-3"><IconPhone className="h-5 w-5 shrink-0 text-brand-500" /> {SITE.phone} · {SITE.email}</p>
+            <p className="flex gap-3"><IconPhone className="h-5 w-5 shrink-0 text-brand-500" /> <span><a href={`tel:${SITE.phoneHref}`} className="hover:text-brand-600">{SITE.phone}</a> · <a href={`mailto:${SITE.email}`} className="hover:text-brand-600">{SITE.email}</a></span></p>
             <p className="flex gap-3"><IconClock className="h-5 w-5 shrink-0 text-brand-500" /> Delivery hours: {SITE.deliveryHours}</p>
+            <div className="mt-2 rounded-xl bg-brand-50 p-4 text-sm">
+              <p className="font-semibold">Business details</p>
+              <dl className="mt-2 grid grid-cols-[110px_minmax(0,1fr)] gap-y-1 text-ink/75">
+                <dt>Trade name</dt><dd className="font-semibold text-ink">{SITE.legalName}</dd>
+                <dt>GSTIN</dt><dd>{SITE.gstin}</dd>
+                <dt>FSSAI Lic. No.</dt><dd>{SITE.fssai}</dd>
+              </dl>
+            </div>
           </div>
         </div>
       </div>
