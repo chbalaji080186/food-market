@@ -1,8 +1,8 @@
 # SVS Mart — grocery e-commerce website
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/8858f732-77bf-41f5-bdeb-1656c85be7f9/deploy-status)](https://app.netlify.com/projects/food-market-grocery/deploys)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/8858f732-77bf-41f5-bdeb-1656c85be7f9/deploy-status)](https://app.netlify.com/projects/svs-mart/deploys)
 
-Live site: https://food-market-grocery.netlify.app
+Live site: https://svs-mart.netlify.app · Admin: https://svs-mart.netlify.app/admin/ · Preview: https://preview--svs-mart.netlify.app
 
 Desktop-first grocery store built with **Next.js 14 (App Router) + TypeScript + Tailwind CSS**.
 All branding, artwork (SVG product illustrations), icons and copy are original.
