@@ -59,7 +59,7 @@ export default function LocationModal({ open, onClose }: { open: boolean; onClos
           <input id="loc-q" className="input" placeholder="Search your area or pincode" value={query} onChange={(e) => setQuery(e.target.value)} />
           <ul className="max-h-56 divide-y divide-black/5 overflow-auto rounded-xl border border-black/10">
             {areas.map((a, i) => (
-              <li key={a.pincode}>
+              <li key={`${a.name}-${a.pincode}`}>
                 <button onClick={() => choose(i)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-brand-50">
                   <IconPin className="h-5 w-5 text-brand-500" />
                   <span className="flex-1">

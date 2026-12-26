@@ -59,7 +59,10 @@ export type Settings = { freeDeliveryAbove: number; deliveryFee: number; areas: 
 export const DEFAULT_SETTINGS: Settings = { freeDeliveryAbove: SITE.freeDeliveryAbove, deliveryFee: SITE.deliveryFee, areas: SERVICE_AREAS };
 
 export async function readSettings(store: ReturnType<typeof getStore>): Promise<Settings> {
-  return { ...DEFAULT_SETTINGS, ...((await store.get('settings', { type: 'json' })) as Partial<Settings> | null) };
+  const saved = ((await store.get('settings', { type: 'json' })) as Partial<Settings> | null) ?? {};
+  // Old placeholder areas (pincodes 5000xx) are replaced by the real Nellore defaults.
+  if (saved.areas?.some((a) => a.pincode.startsWith('5000'))) delete saved.areas;
+  return { ...DEFAULT_SETTINGS, ...saved };
 }
 
 /** Current price and stock for every product (built-in + admin-added, after admin edits). */

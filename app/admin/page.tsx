@@ -405,9 +405,9 @@ function Settings() {
             <thead className="text-left text-xs uppercase text-ink/55"><tr><th className="pb-2">Area</th><th>Pincode</th><th>ETA</th><th /></tr></thead>
             <tbody>
               {s.settings.areas.map((a) => (
-                <tr key={a.pincode} className="border-t border-black/5">
+                <tr key={`${a.name}-${a.pincode}`} className="border-t border-black/5">
                   <td className="py-2 font-semibold">{a.name}</td><td>{a.pincode}</td><td>{a.eta} min</td>
-                  <td className="text-right"><button onClick={() => s.setSettings({ areas: s.settings.areas.filter((x) => x.pincode !== a.pincode) })} className="text-xs font-semibold text-red-600">Remove</button></td>
+                  <td className="text-right"><button onClick={() => s.setSettings({ areas: s.settings.areas.filter((x) => !(x.pincode === a.pincode && x.name === a.name)) })} className="text-xs font-semibold text-red-600">Remove</button></td>
                 </tr>
               ))}
             </tbody>
@@ -415,7 +415,7 @@ function Settings() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!areaName.trim() || !/^\d{6}$/.test(pin) || s.settings.areas.some((a) => a.pincode === pin)) return s.notify('Enter a new area name and 6-digit pincode');
+              if (!areaName.trim() || !/^\d{6}$/.test(pin) || s.settings.areas.some((a) => a.pincode === pin && a.name.toLowerCase() === areaName.trim().toLowerCase())) return s.notify('Enter a new area name and 6-digit pincode');
               s.setSettings({ areas: [...s.settings.areas, { name: areaName.trim(), pincode: pin, eta }] });
               setAreaName(''); setPin('');
             }}

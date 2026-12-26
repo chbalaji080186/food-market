@@ -19,13 +19,19 @@ export const SITE = {
 export type ServiceArea = { name: string; pincode: string; eta: number };
 
 // Delivery zones (editable from Admin → Settings in the demo).
+// Default delivery areas around the store (A.K. Nagar, Nellore – 524004).
+// Delivery times are estimates; change them anytime in Admin → Delivery & Banners.
 export const SERVICE_AREAS: ServiceArea[] = [
-  { name: 'Market Road', pincode: '500001', eta: 15 },
-  { name: 'Station Colony', pincode: '500002', eta: 20 },
-  { name: 'Lake View Layout', pincode: '500003', eta: 25 },
-  { name: 'Teachers Colony', pincode: '500004', eta: 25 },
-  { name: 'Industrial Area', pincode: '500005', eta: 35 },
-  { name: 'New Town', pincode: '500006', eta: 40 },
+  { name: 'A.K. Nagar (Andhrakesari Nagar)', pincode: '524004', eta: 15 },
+  { name: 'Vedayapalem', pincode: '524004', eta: 20 },
+  { name: 'Vengalarao Nagar', pincode: '524004', eta: 20 },
+  { name: 'Dargamitta', pincode: '524003', eta: 20 },
+  { name: 'Bhaktavatsala Nagar', pincode: '524003', eta: 25 },
+  { name: 'Nellore Bazar', pincode: '524001', eta: 25 },
+  { name: 'Trunk Road', pincode: '524001', eta: 25 },
+  { name: 'Stonehousepet', pincode: '524002', eta: 30 },
+  { name: 'Lakshmipuram', pincode: '524002', eta: 30 },
+  { name: 'Balaji Nagar', pincode: '524002', eta: 30 },
 ];
 
 export const DELIVERY_SLOTS = [
