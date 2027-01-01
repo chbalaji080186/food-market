@@ -5,3 +5,8 @@ dist-spa
 *.tsbuildinfo
 .env*.local
 .netlify
+
+# Design skills: personal settings, and one skill too large to commit (about 120 MB).
+# Reinstall it with: npx -y skills add Leonxlnx/taste-skill --skill design-taste-frontend -a claude-code -y
+.claude/settings.local.json
+.claude/skills/design-taste-frontend/

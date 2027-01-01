@@ -2,19 +2,15 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import PageHeader from '@/components/PageHeader';
+import { Crumbs } from '@/components/PageHeader';
 import ProductImage from '@/components/ProductImage';
 import ProductRow from '@/components/ProductRow';
 import { QtyStepper } from '@/components/ProductCard';
-import { IconHeart, IconShield, IconTruck, IconWallet } from '@/components/Icons';
+import { IconHeart, IconTruck } from '@/components/Icons';
 import { discountPct, getCategory, getGroup, rupees } from '@/lib/data';
 import { useStore } from '@/lib/store';
 
-const PACKS = [
-  { n: 1, label: 'Single', save: 0 },
-  { n: 2, label: 'Pack of 2', save: 0 },
-  { n: 3, label: 'Pack of 3', save: 0 },
-];
+const PACKS = [1, 2, 3];
 
 export default function ProductView({ id }: { id: string }) {
   const store = useStore();
@@ -22,14 +18,13 @@ export default function ProductView({ id }: { id: string }) {
   const p = store.productById(id)!;
   const cat = getCategory(p.category)!;
   const group = getGroup(cat.group)!;
-  const [view, setView] = useState(0);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const [pack, setPack] = useState(1);
-  const [tab, setTab] = useState<'desc' | 'specs' | 'delivery'>('desc');
   const off = discountPct(p);
   const wished = store.wishlist.includes(p.id);
+  const inCart = (store.cart[p.id] ?? 0) > 0;
+  const out = p.stock <= 0;
   const similar = store.products.filter((x) => x.id !== p.id && (x.category === p.category || getCategory(x.category)?.group === cat.group)).slice(0, 10);
-  const views = [p.color, '#f2efe6', '#e6f1ea'];
 
   const buyNow = () => {
     store.setQty(p.id, Math.max(store.cart[p.id] ?? 0, pack));
@@ -38,131 +33,101 @@ export default function ProductView({ id }: { id: string }) {
 
   return (
     <>
-      <PageHeader title={p.name} crumbs={[[group.name, `/categories/#${group.slug}`], [cat.name, `/category/${cat.slug}/`], [p.name]]} />
-      <div className="container-site mt-8 grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-10">
-        {/* Gallery */}
-        <div className="flex items-start gap-4">
-          <div className="flex flex-col gap-3">
-            {views.map((v, i) => (
-              <button key={i} onClick={() => setView(i)} className={`overflow-hidden rounded-xl border-2 ${view === i ? 'border-brand-500' : 'border-transparent'}`} aria-label={`View ${i + 1}`}>
-                <ProductImage product={p} size={160} className="h-20 w-20" />
-              </button>
-            ))}
-          </div>
-          <div
-            className="card relative flex-1 cursor-zoom-in self-start overflow-hidden"
-            onMouseMove={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
-            }}
-            onMouseLeave={() => setZoom(null)}
-            style={{ background: views[view] === p.color ? undefined : views[view] }}
-          >
-            {off > 0 && <span className="chip absolute left-4 top-4 z-10 bg-accent-400 px-3 py-1 text-sm text-ink">{off}% OFF</span>}
-            <div className="transition-transform duration-150" style={{ transform: zoom ? 'scale(1.8)' : 'scale(1)', transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : 'center' }}>
-              <ProductImage product={p} size={900} className={`aspect-square w-full ${view ? 'p-10' : ''}`} />
-            </div>
-            <p className="absolute bottom-3 right-4 text-xs text-ink/45">Hover to zoom · illustration</p>
-          </div>
-        </div>
-
-        {/* Buy box */}
-        <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-brand-600">{p.brand}</p>
-          <h2 className="mt-1 text-[40px] font-semibold leading-tight">{p.name}</h2>
-          <p className="mt-1 text-ink/60">{p.unit} · {cat.name}</p>
-
-          <div className="mt-5 flex items-baseline gap-3">
-            <span className="text-4xl font-bold">{rupees(p.price)}</span>
-            {off > 0 && (
-              <>
-                <span className="text-lg text-ink/45 line-through">MRP {rupees(p.mrp)}</span>
-                <span className="chip bg-brand-50 px-3 py-1 text-sm text-brand-600">You save {rupees(p.mrp - p.price)}</span>
-              </>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-ink/50">Inclusive of all taxes</p>
-
-          <div className="mt-6">
-            <p className="label">Pack size</p>
-            <div className="flex gap-3">
-              {PACKS.map((o) => (
-                <button key={o.n} onClick={() => setPack(o.n)} className={`rounded-xl border-2 px-5 py-3 text-left ${pack === o.n ? 'border-brand-500 bg-brand-50' : 'border-black/10 bg-white hover:border-brand-200'}`}>
-                  <span className="block text-sm font-bold">{o.n === 1 ? p.unit : `${o.n} × ${p.unit}`}</span>
-                  <span className="text-xs text-ink/60">{o.label} · {rupees(p.price * o.n)}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <p className={`mt-5 text-sm font-semibold ${p.stock > 10 ? 'text-brand-600' : p.stock > 0 ? 'text-accent-600' : 'text-red-600'}`}>
-            {p.stock > 10 ? 'In stock' : p.stock > 0 ? `Only ${p.stock} left` : 'Out of stock'}
-          </p>
-
-          <div className="mt-4 flex max-w-lg gap-3">
-            {store.cart[p.id] ? (
-              <div className="flex-1"><QtyStepper id={p.id} size="lg" /></div>
-            ) : (
-              <button
-                disabled={p.stock <= 0}
-                onClick={() => { store.setQty(p.id, pack); store.notify(`Added ${pack} to cart`); }}
-                className="btn-outline h-12 flex-1 text-base"
-              >
-                Add to Cart
-              </button>
-            )}
-            <button disabled={p.stock <= 0} onClick={buyNow} className="btn-primary h-12 flex-1 text-base">Buy Now</button>
-            <button onClick={() => store.toggleWish(p.id)} className={`btn h-12 border border-black/10 bg-white ${wished ? 'text-red-500' : ''}`} aria-label="Wishlist">
-              <IconHeart filled={wished} className="h-6 w-6" />
-            </button>
-          </div>
-
-          <div className="mt-6 grid max-w-lg grid-cols-3 gap-3 text-xs">
-            {[
-              [<IconTruck key="a" className="h-6 w-6" />, store.location ? `~${store.location.eta} min to ${store.location.name}` : 'Fast local delivery'],
-              [<IconShield key="b" className="h-6 w-6" />, 'Quality checked'],
-              [<IconWallet key="c" className="h-6 w-6" />, 'COD & UPI'],
-            ].map(([i, t], k) => (
-              <div key={k} className="flex flex-col items-center gap-1 rounded-xl bg-white p-3 text-center font-semibold shadow-card">
-                <span className="text-brand-500">{i}</span>{t}
+      <div className="container-site pt-4 sm:pt-6">
+        <Crumbs crumbs={[[group.name, `/categories/#${group.slug}`], [cat.name, `/category/${cat.slug}/`]]} />
+        <div className="mt-3 grid gap-6 md:grid-cols-2 md:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+          <figure className="self-start md:sticky md:top-36">
+            <div
+              className="relative overflow-hidden rounded-2xl bg-mist [@media(hover:hover)]:cursor-zoom-in"
+              onPointerMove={(e) => {
+                if (e.pointerType !== 'mouse') return;
+                const r = e.currentTarget.getBoundingClientRect();
+                setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+              }}
+              onPointerLeave={() => setZoom(null)}
+            >
+              <div className="transition-transform duration-150 ease-out" style={{ transform: zoom ? 'scale(1.8)' : 'scale(1)', transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : 'center' }}>
+                <ProductImage product={p} size={900} className="aspect-[3/2] w-full sm:aspect-[4/3] md:aspect-square" />
               </div>
-            ))}
-          </div>
+            </div>
+            <figcaption className="mt-2 text-[15px] text-ink/70">Photo is for illustration. Your pack may look different.</figcaption>
+          </figure>
 
-          {/* Tabs */}
-          <div className="mt-8">
-            <div className="flex gap-1 border-b border-black/10" role="tablist">
-              {([['desc', 'Description'], ['specs', 'Specifications'], ['delivery', 'Delivery & Returns']] as const).map(([k, l]) => (
-                <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold ${tab === k ? 'border-brand-500 text-brand-600' : 'border-transparent text-ink/60 hover:text-ink'}`}>
-                  {l}
-                </button>
-              ))}
-            </div>
-            <div className="py-5 text-[15px] leading-relaxed text-ink/80">
-              {tab === 'desc' && <p>{p.description}</p>}
-              {tab === 'specs' && (
-                <table className="w-full text-sm">
-                  <tbody>
-                    {[
-                      ['Brand', p.brand], ['Net quantity', p.unit], ['Category', cat.name],
-                      ['Storage', 'Store in a cool, dry place away from direct sunlight'],
-                      ['Shelf life', p.shape === 'produce' ? 'Best consumed within 3–5 days' : 'Refer to pack'],
-                      ['Country of origin', 'India'], ['SKU', p.id.toUpperCase()],
-                    ].map(([k, v]) => (
-                      <tr key={k} className="border-b border-black/5"><td className="w-44 py-2.5 font-semibold text-ink">{k}</td><td>{v}</td></tr>
-                    ))}
-                  </tbody>
-                </table>
+          <div>
+            <h1 className="text-[28px] leading-tight sm:text-4xl">{p.name}</h1>
+            <p className="mt-1 text-lg text-ink/75">{p.brand}, {p.unit}</p>
+
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-3">
+              <span className="text-4xl font-bold tabular-nums">{rupees(p.price)}</span>
+              {off > 0 && (
+                <>
+                  <span className="text-lg tabular-nums text-ink/70">MRP <s>{rupees(p.mrp)}</s></span>
+                  <span className="text-lg font-semibold text-offer">{off}% off</span>
+                </>
               )}
-              {tab === 'delivery' && (
-                <ul className="list-disc space-y-1.5 pl-5">
-                  <li>Delivered in 15–40 minutes within our service area during delivery hours.</li>
-                  <li>Free delivery on orders above {rupees(store.settings.freeDeliveryAbove)}; otherwise {rupees(store.settings.deliveryFee)}.</li>
-                  <li>Damaged, expired or wrong items can be returned at the doorstep or within 24 hours.</li>
-                  <li>Fresh produce is replaced if you are not happy with the quality.</li>
-                </ul>
+            </p>
+            <p className="text-[15px] text-ink/70">Inclusive of all taxes</p>
+
+            {!inCart && !out && (
+              <fieldset className="mt-5">
+                <legend className="label">How many?</legend>
+                <div className="grid max-w-lg grid-cols-3 gap-2 sm:gap-3">
+                  {PACKS.map((n) => (
+                    <label key={n} className={`flex cursor-pointer flex-col justify-center rounded-lg border px-3 py-2 leading-tight has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy-600 ${pack === n ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-ink/20 hover:border-brand-500'}`}>
+                      <input type="radio" name="pack" className="sr-only" checked={pack === n} onChange={() => setPack(n)} />
+                      <span className="font-semibold">{n === 1 ? p.unit : `${n} × ${p.unit}`}</span>
+                      <span className="tabular-nums text-ink/75">{rupees(p.price * n)}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            <p className={`mt-5 font-semibold ${p.stock > 10 ? 'text-brand-600' : 'text-offer'}`}>
+              {p.stock > 10 ? 'In stock' : !out ? `Only ${p.stock} left` : 'Out of stock'}
+            </p>
+
+            <div className="sticky bottom-[var(--tabbar)] z-20 -mx-4 mt-1 flex gap-2 border-b border-ink/10 bg-white px-4 py-2 sm:mx-0 sm:max-w-lg sm:gap-3 sm:border-0 sm:px-0 lg:static">
+              {inCart ? (
+                <div className="flex-1"><QtyStepper id={p.id} size="lg" /></div>
+              ) : (
+                <button disabled={out} onClick={() => { store.setQty(p.id, pack); store.notify(`Added ${pack} to cart`); }} className="btn-primary h-12 flex-1 px-2 text-lg">Add to cart</button>
               )}
+              <button disabled={out} onClick={buyNow} className="btn-outline h-12 flex-1 px-2 text-lg">Buy now</button>
+              <button onClick={() => store.toggleWish(p.id)} aria-pressed={wished} aria-label={`Save ${p.name} to wishlist`} className={`btn h-12 w-12 shrink-0 border border-ink/20 px-0 hover:bg-mist ${wished ? 'text-offer' : ''}`}>
+                <IconHeart filled={wished} className="h-6 w-6" />
+              </button>
             </div>
+
+            <p className="mt-3 flex items-center gap-2 border-b border-ink/10 py-3 sm:border-t">
+              <IconTruck className="h-6 w-6 shrink-0 text-brand-500" />
+              <span>{store.location ? <>About {store.location.eta} minutes to {store.location.name}</> : 'Delivered in 15–40 minutes'}. Cash on delivery or UPI.</span>
+            </p>
+
+            <section className="mt-6">
+              <h2 className="text-xl">About this product</h2>
+              <p className="mt-1.5 max-w-[65ch] leading-relaxed text-ink/85">{p.description}</p>
+              <dl className="mt-4">
+                {[
+                  ['Brand', p.brand], ['Net quantity', p.unit], ['Category', cat.name],
+                  ['Storage', 'Store in a cool, dry place away from direct sunlight'],
+                  ['Shelf life', p.shape === 'produce' ? 'Best consumed within 3–5 days' : 'Refer to pack'],
+                  ['Country of origin', 'India'], ['SKU', p.id.toUpperCase()],
+                ].map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-[9rem_minmax(0,1fr)] gap-3 border-t border-ink/10 py-2"><dt className="text-ink/75">{k}</dt><dd>{v}</dd></div>
+                ))}
+              </dl>
+            </section>
+
+            <section className="mt-6">
+              <h2 className="text-xl">Delivery and returns</h2>
+              <ul className="mt-2 max-w-[65ch] list-disc space-y-1.5 pl-5 text-ink/85 marker:text-ink/50">
+                <li>Delivered in 15–40 minutes within our service area during delivery hours.</li>
+                <li>Free delivery on orders above {rupees(store.settings.freeDeliveryAbove)}; otherwise {rupees(store.settings.deliveryFee)}.</li>
+                <li>Damaged, expired or wrong items can be returned at the doorstep or within 24 hours.</li>
+                <li>Fresh produce is replaced if you are not happy with the quality.</li>
+              </ul>
+            </section>
           </div>
         </div>
       </div>

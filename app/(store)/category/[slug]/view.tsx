@@ -9,10 +9,11 @@ export default function CategoryView({ slug, groupName }: { slug: string; groupN
   const { products } = useStore();
   const c = getCategory(slug)!;
   const list = products.filter((p) => p.category === slug);
-  const related = categoriesInGroup(c.group).map((x) => ({ slug: x.slug, name: x.name, active: x.slug === slug }));
+  const related = categoriesInGroup(c.group).map((x) => ({ slug: x.slug, name: x.name, active: x.slug === slug }))
+    .sort((a, b) => Number(b.active) - Number(a.active)); // current one first, so it is in view on phones
   return (
     <>
-      <PageHeader title={c.name} crumbs={[[groupName, `/categories/#${c.group}`], [c.name]]} subtitle={`${list.length} products · delivered in under 40 minutes`} />
+      <PageHeader title={c.name} crumbs={[[groupName, `/categories/#${c.group}`], [c.name]]} />
       <Listing products={list} showCategoryFilter={false} related={related} />
     </>
   );

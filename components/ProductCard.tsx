@@ -4,27 +4,28 @@ import Link from 'next/link';
 import type { Product } from '@/lib/data';
 import { discountPct, productHref, rupees } from '@/lib/data';
 import { useStore } from '@/lib/store';
-import { IconHeart } from './Icons';
+import { IconHeart, IconMinus, IconPlus } from './Icons';
 import ProductImage from './ProductImage';
 
+/** Add button that turns into a quantity control of the same size, so nothing around it moves. */
 export function QtyStepper({ id, size = 'md' }: { id: string; size?: 'md' | 'lg' }) {
   const { cart, setQty, add, productById } = useStore();
   const qty = cart[id] ?? 0;
   const p = productById(id);
-  const out = !p || p.stock <= 0;
-  const h = size === 'lg' ? 'h-12 text-base' : 'h-10 text-sm';
-  if (out) return <button disabled className={`btn w-full bg-black/5 text-ink/50 ${h}`}>Out of stock</button>;
+  const h = size === 'lg' ? 'h-12 text-lg' : 'h-11 text-base';
+  if (!p || p.stock <= 0) return <p className={`flex w-full items-center justify-center rounded-lg bg-mist font-medium text-ink/75 ${h}`}>Out of stock</p>;
   if (!qty)
     return (
-      <button onClick={() => add(id)} className={`btn-outline w-full ${h}`}>
-        Add to Cart
+      <button onClick={() => add(id)} aria-label={`Add ${p.name} to cart`} className={`btn-outline w-full ${h}`}>
+        Add
       </button>
     );
+  const b = 'flex h-full w-11 items-center justify-center hover:bg-brand-600 active:bg-brand-700';
   return (
     <div className={`flex w-full items-center justify-between overflow-hidden rounded-lg bg-brand-500 font-bold text-white ${h}`}>
-      <button onClick={() => setQty(id, qty - 1)} className="h-full px-4 hover:bg-brand-600" aria-label="Decrease quantity">−</button>
-      <span aria-live="polite">{qty}</span>
-      <button onClick={() => setQty(id, qty + 1)} className="h-full px-4 hover:bg-brand-600" aria-label="Increase quantity">+</button>
+      <button onClick={() => setQty(id, qty - 1)} className={b} aria-label={`Remove one ${p.name}`}><IconMinus /></button>
+      <span aria-live="polite" className="tabular-nums">{qty}</span>
+      <button onClick={() => setQty(id, qty + 1)} disabled={qty >= 20} className={`${b} disabled:opacity-50`} aria-label={`Add one more ${p.name}`}><IconPlus /></button>
     </div>
   );
 }
@@ -34,26 +35,30 @@ export default function ProductCard({ product }: { product: Product }) {
   const off = discountPct(product);
   const wished = wishlist.includes(product.id);
   return (
-    <div className="card group relative flex flex-col p-3 transition hover:-translate-y-0.5 hover:shadow-lg">
-      {off > 0 && <span className="chip absolute left-3 top-3 z-10 bg-accent-400 text-ink">{off}% OFF</span>}
+    <article className="relative flex h-full flex-col">
       <button
         onClick={() => toggleWish(product.id)}
-        aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
-        className={`absolute right-3 top-3 z-10 rounded-full bg-white p-1.5 shadow transition ${wished ? 'text-red-500' : 'text-ink/50 opacity-0 group-hover:opacity-100 focus:opacity-100'}`}
+        aria-pressed={wished}
+        aria-label={`Save ${product.name} to wishlist`}
+        className={`absolute right-0 top-0 z-10 flex h-11 w-11 items-center justify-center ${wished ? 'text-offer' : 'text-ink/70 hover:text-ink'}`}
       >
-        <IconHeart filled={wished} className="h-5 w-5" />
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white"><IconHeart filled={wished} className="h-5 w-5" /></span>
       </button>
-      <Link href={productHref(product)} className="block">
+      <Link href={productHref(product)} className="group flex flex-1 flex-col">
         <ProductImage product={product} size={400} className="aspect-square w-full" />
-        <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink/45">{product.brand}</p>
-        <h3 className="line-clamp-2 min-h-[42px] font-sans text-[15px] font-semibold leading-snug group-hover:text-brand-600">{product.name}</h3>
-        <p className="mt-0.5 text-sm text-ink/55">{product.unit}</p>
+        <p className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 leading-tight">
+          <span className="text-xl font-bold tabular-nums">{rupees(product.price)}</span>
+          {off > 0 && (
+            <>
+              <s className="text-[15px] tabular-nums text-ink/70"><span className="sr-only">MRP </span>{rupees(product.mrp)}</s>
+              <span className="text-[15px] font-semibold text-offer">{off}% off</span>
+            </>
+          )}
+        </p>
+        <h3 className="mt-1 line-clamp-2 text-base font-medium leading-snug tracking-normal group-hover:text-brand-600">{product.name}</h3>
+        <p className="text-[15px] text-ink/70">{product.unit}</p>
       </Link>
-      <div className="mb-3 mt-2 flex items-baseline gap-2">
-        <span className="text-lg font-bold">{rupees(product.price)}</span>
-        {off > 0 && <span className="text-sm text-ink/45 line-through">{rupees(product.mrp)}</span>}
-      </div>
-      <div className="mt-auto"><QtyStepper id={product.id} /></div>
-    </div>
+      <div className="mt-2.5"><QtyStepper id={product.id} /></div>
+    </article>
   );
 }

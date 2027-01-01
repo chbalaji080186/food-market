@@ -57,64 +57,64 @@ export default function UploadList() {
 
   return (
     <>
-      <PageHeader title="Upload My List" crumbs={[['Upload List']]} subtitle="Send your monthly grocery list — we pick, pack and call you to confirm." />
-      <div className="container-site mt-8 grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-8">
+      <PageHeader title="Upload your list" crumbs={[['Upload list']]} subtitle="We pick, pack and call you to confirm." />
+      <div className="container-site mt-5 grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
         {done ? (
-          <div className="card flex flex-col items-center p-14 text-center">
+          <div className="flex flex-col items-start self-start rounded-xl bg-brand-50 p-6 sm:p-10">
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-500 text-white"><IconCheck className="h-9 w-9" /></span>
-            <h2 className="mt-5 text-3xl font-semibold">List received!</h2>
-            <p className="mt-2 max-w-md text-ink/65">Reference <b>{done}</b>. Our team will call you on {phone} within 30 minutes during store hours to confirm items and prices.</p>
+            <h2 className="mt-5 text-3xl">List received!</h2>
+            <p className="mt-2 max-w-md text-ink/80">Reference <b>{done}</b>. Our team will call you on {phone} within 30 minutes during store hours to confirm items and prices.</p>
             <button onClick={() => setDone(null)} className="btn-outline mt-6">Upload another list</button>
           </div>
         ) : (
-          <form onSubmit={submit} className="card space-y-5 p-7">
+          <form onSubmit={submit} className="space-y-5">
             <label
               onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
               onDragLeave={() => setDrag(false)}
               onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files[0]); }}
-              className={`flex min-h-[260px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition ${drag ? 'border-brand-500 bg-brand-50' : 'border-black/15 hover:border-brand-500'}`}
+              className={`flex min-h-[200px] cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy-600 sm:min-h-[260px] flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors duration-150 ${drag ? 'border-brand-500 bg-brand-50' : 'border-ink/30 bg-mist hover:border-brand-500'}`}
             >
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
               {image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={image} alt="Your grocery list" className="max-h-72 rounded-xl object-contain" />
+                <img src={image} alt="Your grocery list" className="max-h-72 rounded-lg object-contain" />
               ) : (
                 <>
-                  <span className="rounded-full bg-brand-50 p-5 text-brand-500"><IconUpload className="h-10 w-10" /></span>
-                  <span className="mt-4 text-lg font-semibold">Drop a photo of your list here, or click to browse</span>
-                  <span className="mt-1 text-sm text-ink/55">Handwritten note, printed list or WhatsApp screenshot · JPG/PNG</span>
+                  <IconUpload className="h-10 w-10 text-brand-500" />
+                  <span className="mt-3 text-lg font-semibold">Add a photo of your list</span>
+                  <span className="mt-1 text-ink/75">Handwritten, printed or a WhatsApp screenshot. JPG or PNG.</span>
                 </>
               )}
             </label>
-            <div className="grid grid-cols-2 gap-4">
-              <div><label className="label" htmlFor="ul-name">Your name</label><input id="ul-name" className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
-              <div><label className="label" htmlFor="ul-phone">Phone (10 digits)</label><input id="ul-phone" className="input" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} /></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div><label className="label" htmlFor="ul-name">Your name</label><input id="ul-name" name="name" autoComplete="name" className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
+              <div><label className="label" htmlFor="ul-phone">Phone (10 digits)</label><input id="ul-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" className="input" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} /></div>
             </div>
             <div><label className="label" htmlFor="ul-note">Notes (optional)</label><textarea id="ul-note" rows={3} className="input" placeholder="Preferred brands, delivery time, substitutes…" value={note} onChange={(e) => setNote(e.target.value)} /></div>
             {err && <p className="rounded-lg bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700" role="alert">{err}</p>}
-            <button disabled={sending} className="btn-primary w-full py-3 text-base">{sending ? 'Sending…' : 'Send my list'}</button>
+            <button disabled={sending} className="btn-primary h-12 w-full text-lg">{sending ? 'Sending…' : 'Send my list'}</button>
           </form>
         )}
 
-        <aside className="space-y-4 self-start">
-          <div className="card p-7">
-            <h2 className="text-2xl font-semibold">How it works</h2>
-            <ol className="mt-5 space-y-5">
+        <aside className="self-start">
+          <div>
+            <h2 className="text-2xl">How it works</h2>
+            <ol className="mt-4 space-y-4">
               {[
                 ['Upload', 'Take a clear photo of your list and send it with your phone number.'],
                 ['We call you', 'Our team reads the list, checks stock and confirms prices and substitutes.'],
                 ['We pack & deliver', 'Your order is packed and delivered in your chosen slot. Pay by cash or UPI.'],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-4">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-400 font-bold">{i + 1}</span>
-                  <span><b className="block">{t}</b><span className="text-sm text-ink/65">{d}</span></span>
+                  <span className="w-4 shrink-0 text-lg font-bold leading-6 tabular-nums text-brand-600">{i + 1}</span>
+                  <span><b className="block">{t}</b><span className="text-ink/80">{d}</span></span>
                 </li>
               ))}
             </ol>
           </div>
-          <div className="rounded-2xl bg-brand-500 p-6 text-white">
-            <p className="font-display text-xl font-semibold">Same prices as the store</p>
-            <p className="mt-1 text-sm text-white/80">No extra charge for list orders. Free delivery above ₹{s.settings.freeDeliveryAbove}.</p>
+          <div className="mt-6 border-t border-ink/10 pt-4">
+            <p className="font-bold">Same prices as the store</p>
+            <p className="text-ink/80">No extra charge for list orders. Free delivery above ₹{s.settings.freeDeliveryAbove}.</p>
           </div>
         </aside>
       </div>

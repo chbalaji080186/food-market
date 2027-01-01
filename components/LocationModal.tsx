@@ -1,15 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/lib/store';
-import { IconLocate, IconPin, IconX } from './Icons';
-import { LogoMark } from './Logo';
+import { IconLocate, IconX } from './Icons';
 
 export default function LocationModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const store = useStore();
+  const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [msg, setMsg] = useState('');
-  if (!open) return null;
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) { setMsg(''); setQuery(''); d.showModal(); }
+    if (!open && d.open) d.close();
+  }, [open]);
 
   const areas = store.settings.areas.filter(
     (a) => !query || a.name.toLowerCase().includes(query.toLowerCase()) || a.pincode.includes(query),
@@ -29,51 +35,35 @@ export default function LocationModal({ open, onClose }: { open: boolean; onClos
     );
   };
 
-  const choose = (i: number) => {
-    store.setLocation(areas[i]);
-    onClose();
-  };
-
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-6" role="dialog" aria-modal="true" aria-labelledby="loc-title">
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="relative bg-brand-500 px-8 pb-8 pt-7 text-white">
-          {store.location && (
-            <button onClick={onClose} className="absolute right-4 top-4 rounded-full p-1.5 hover:bg-white/15" aria-label="Close">
-              <IconX />
-            </button>
-          )}
-          <LogoMark className="mb-4 h-12 w-12" />
-          <h2 id="loc-title" className="text-3xl font-semibold">Welcome to SVS Mart</h2>
-          <p className="mt-1 text-white/85">Where should we deliver? We’ll show products and delivery times for your area.</p>
+    <dialog ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }} aria-labelledby="loc-title" className="sheet sm:m-auto sm:max-w-md sm:rounded-2xl">
+      <div className="flex max-h-[85dvh] flex-col p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="loc-title" className="pt-1.5 text-2xl leading-tight">Where should we deliver?</h2>
+          <button onClick={onClose} className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-mist" aria-label="Close"><IconX className="h-6 w-6" /></button>
         </div>
-        <div className="space-y-4 p-8">
-          <button onClick={detect} className="btn-primary w-full py-3 text-[15px]">
-            <IconLocate /> Detect my location
-          </button>
-          {msg && <p className="text-sm text-ink/70">{msg}</p>}
-          <div className="flex items-center gap-3 text-xs font-bold text-ink/40">
-            <span className="h-px flex-1 bg-black/10" /> OR <span className="h-px flex-1 bg-black/10" />
-          </div>
-          <label htmlFor="loc-q" className="sr-only">Search area or pincode</label>
-          <input id="loc-q" className="input" placeholder="Search your area or pincode" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <ul className="max-h-56 divide-y divide-black/5 overflow-auto rounded-xl border border-black/10">
-            {areas.map((a, i) => (
-              <li key={`${a.name}-${a.pincode}`}>
-                <button onClick={() => choose(i)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-brand-50">
-                  <IconPin className="h-5 w-5 text-brand-500" />
-                  <span className="flex-1">
+        <label htmlFor="loc-q" className="sr-only">Search area or pincode</label>
+        <input id="loc-q" autoComplete="off" className="input mt-3 shrink-0" placeholder="Area or pincode, e.g. 524004…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <button onClick={detect} className="btn -ml-3 mt-1 self-start px-3 text-brand-600 hover:bg-brand-50"><IconLocate /> Use my current location</button>
+        {msg && <p role="status" className="mt-1 text-ink/80">{msg}</p>}
+        <ul className="-mx-2 mt-2 min-h-0 flex-1 overflow-auto overscroll-contain">
+          {areas.map((a) => {
+            const on = store.location?.name === a.name && store.location?.pincode === a.pincode;
+            return (
+              <li key={`${a.name}-${a.pincode}`} className="border-t border-ink/10 first:border-0">
+                <button onClick={() => { store.setLocation(a); onClose(); }} aria-pressed={on} className={`flex min-h-[3.5rem] w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-mist ${on ? 'text-brand-600' : ''}`}>
+                  <span className="min-w-0 flex-1 leading-tight">
                     <span className="block font-semibold">{a.name}</span>
-                    <span className="text-xs text-ink/55">Pincode {a.pincode}</span>
+                    <span className="text-[15px] text-ink/70">{a.pincode}</span>
                   </span>
-                  <span className="chip bg-brand-50 text-brand-600">~{a.eta} min</span>
+                  <span className="shrink-0 tabular-nums text-ink/80">{a.eta} min</span>
                 </button>
               </li>
-            ))}
-            {areas.length === 0 && <li className="px-4 py-6 text-center text-sm text-ink/60">Sorry, we don’t deliver there yet.</li>}
-          </ul>
-        </div>
+            );
+          })}
+          {areas.length === 0 && <li className="px-2 py-6 text-ink/80">We don’t deliver there yet. Try a nearby area or another pincode.</li>}
+        </ul>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -10,7 +10,7 @@ export default function Offers() {
   const list = products.filter((p) => discountPct(p) >= 10).sort((a, b) => discountPct(b) - discountPct(a));
   return (
     <>
-      <PageHeader title="Today’s Offers" crumbs={[['Offers']]} subtitle="Products with 10% or more off MRP. Prices updated daily." />
+      <PageHeader title="Today’s offers" crumbs={[['Offers']]} subtitle="Everything at 10% or more off MRP." />
       <Listing products={list} />
     </>
   );

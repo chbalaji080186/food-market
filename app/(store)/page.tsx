@@ -1,85 +1,82 @@
 'use client';
 
 import Link from 'next/link';
-import HeroSlider from '@/components/HeroSlider';
+import HomeBanners, { AisleBanner } from '@/components/HomeBanners';
 import ProductRow from '@/components/ProductRow';
 import { CategoryImage } from '@/components/ProductImage';
-import { GROUPS, categoriesInGroup, categoryImage, discountPct } from '@/lib/data';
+import { CATEGORIES, GROUPS, categoriesInGroup, categoryImage, discountPct, getCategory, rupees } from '@/lib/data';
+import { SITE } from '@/lib/site';
 import { useStore } from '@/lib/store';
-import { IconArrowRight, IconLeaf, IconShield, IconTag, IconTruck, IconUpload, IconWallet } from '@/components/Icons';
+
+// The categories people reach for most weeks. All the others are one tap away in "All categories".
+const QUICK = ['vegetables', 'fruits', 'dairy', 'rice-atta', 'dals-pulses', 'oils-ghee', 'spices-masalas', 'bread-eggs', 'chips-namkeen', 'tea-coffee', 'detergents', 'soaps'];
 
 export default function Home() {
-  const { products } = useStore();
+  const { products, settings } = useStore();
   const best = products.filter((p) => p.bestseller);
-  const offers = [...products].sort((a, b) => discountPct(b) - discountPct(a)).slice(0, 12);
+  const offers = [...products].filter((p) => discountPct(p) > 0).sort((a, b) => discountPct(b) - discountPct(a)).slice(0, 12);
 
   return (
     <>
-      <HeroSlider />
+      <HomeBanners />
 
-      {/* Promo cards */}
-      <section className="container-site mt-6 grid grid-cols-3 gap-5">
-        {[
-          { t: 'Monthly grocery list?', s: 'Upload a photo — we pack it all', h: '/upload-list/', bg: 'bg-brand-50', i: <IconUpload className="h-7 w-7" /> },
-          { t: 'Up to 20% off staples', s: 'Rice, atta, dals and oils', h: '/offers/', bg: 'bg-[#fff4d6]', i: <IconTag className="h-7 w-7" /> },
-          { t: 'Farm-fresh every morning', s: 'Vegetables & fruits from local farms', h: '/category/vegetables/', bg: 'bg-[#fde8e3]', i: <IconLeaf className="h-7 w-7" /> },
-        ].map((c) => (
-          <Link key={c.t} href={c.h} className={`${c.bg} group flex items-center gap-4 rounded-2xl p-6 transition hover:shadow-card`}>
-            <span className="rounded-xl bg-white p-3 text-brand-600 shadow-sm">{c.i}</span>
-            <span className="flex-1">
-              <span className="block font-display text-xl font-semibold">{c.t}</span>
-              <span className="text-sm text-ink/65">{c.s}</span>
-            </span>
-            <IconArrowRight className="h-5 w-5 text-brand-600 transition group-hover:translate-x-1" />
-          </Link>
-        ))}
+      <section className="container-site mt-10 sm:mt-12">
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h2 className="section-title">Shop by category</h2>
+          <Link href="/categories/" className="text-link flex min-h-11 items-center">All {CATEGORIES.length}</Link>
+        </div>
+        <ul className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-4 xl:grid-cols-12">
+          {QUICK.map((slug) => getCategory(slug)!).map((c) => (
+            <li key={c.slug}>
+              <Link href={`/category/${c.slug}/`} className="group block text-center">
+                <CategoryImage c={c} image={categoryImage(c.slug)} className="aspect-square w-full" />
+                <span className="mt-1.5 block text-[15px] font-medium leading-tight group-hover:text-brand-600">{c.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Category groups */}
-      {GROUPS.map((g, gi) => (
-        <div key={g.slug}>
-          <section className="container-site mt-12">
-            <div className="mb-4 flex items-end justify-between">
-              <div>
-                <h2 className="section-title">{g.name}</h2>
-                <p className="text-sm text-ink/55">{g.blurb}</p>
-              </div>
-              <Link href={`/categories/#${g.slug}`} className="text-sm font-semibold text-brand-600 hover:underline">See all</Link>
-            </div>
-            <div className="grid grid-cols-8 gap-4">
-              {categoriesInGroup(g.slug).map((c) => (
-                <Link key={c.slug} href={`/category/${c.slug}/`} className="group text-center">
-                  <div className="overflow-hidden rounded-2xl transition group-hover:-translate-y-1 group-hover:shadow-card">
-                    <CategoryImage c={c} image={categoryImage(c.slug)} className="aspect-square w-full" />
-                  </div>
-                  <p className="mt-2 text-[13px] font-semibold leading-tight group-hover:text-brand-600">{c.name}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-          {gi === 0 && <ProductRow title="Best Sellers" products={best} href="/search/?q=" />}
-          {gi === 2 && <ProductRow title="Today’s Offers" products={offers} href="/offers/" />}
-        </div>
-      ))}
+      <ProductRow title="Best sellers" products={best} href="/search/?q=" />
+      <ProductRow title="Today’s offers" products={offers} href="/offers/" />
 
-      {/* Trust strip */}
-      <section className="container-site mt-14">
-        <div className="grid grid-cols-4 overflow-hidden rounded-2xl bg-brand-500 text-white">
+      {/* One aisle per department: its categories, then its products */}
+      {GROUPS.map((g) => {
+        const cats = categoriesInGroup(g.slug);
+        const slugs = cats.map((c) => c.slug);
+        return (
+          <div key={g.slug}>
+            {g.slug === 'snacks-drinks' && (
+              <AisleBanner image="/banners/snacks.jpg" tint="#fbe6c8" title="Snacks and cold drinks" text="Chips, namkeen, cookies and chocolates for movie nights and surprise guests." href="/categories/#snacks-drinks" cta="Shop snacks" />
+            )}
+            {g.slug === 'household' && (
+              <AisleBanner image="/banners/household.jpg" tint="#bfeee6" title="Stock up for the month" text="Detergents, dishwash, cleaners and personal care in one order." href="/categories/#household" cta="Shop household" />
+            )}
+            <ProductRow
+              title={g.name}
+              href={`/categories/#${g.slug}`}
+              links={cats.map((c) => ({ name: c.name, href: `/category/${c.slug}/` }))}
+              products={products.filter((p) => slugs.includes(p.category)).sort((a, b) => Number(b.bestseller) - Number(a.bestseller))}
+            />
+          </div>
+        );
+      })}
+
+      <section className="container-site mt-14 sm:mt-20">
+        <h2 className="section-title">How delivery works</h2>
+        <dl className="mt-4 grid gap-x-10 gap-y-5 border-t border-ink/15 pt-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            [<IconTruck key="t" className="h-8 w-8" />, 'Fast Local Delivery', '15–40 minutes across our service area'],
-            [<IconTag key="g" className="h-8 w-8" />, 'Fair Prices', 'Honest pricing on daily essentials'],
-            [<IconShield key="s" className="h-8 w-8" />, 'Quality Checked', 'Every item inspected before packing'],
-            [<IconWallet key="w" className="h-8 w-8" />, 'COD & UPI', 'Pay cash on delivery or via UPI'],
-          ].map(([icon, t, s], i) => (
-            <div key={i} className="flex items-center gap-4 border-white/15 p-7 [&:not(:last-child)]:border-r">
-              <span className="text-accent-300">{icon}</span>
-              <span>
-                <span className="block text-lg font-bold">{t}</span>
-                <span className="text-sm text-white/75">{s}</span>
-              </span>
+            ['When', `${SITE.deliveryHours}. Most areas in 15–40 minutes.`],
+            ['Delivery charge', `${rupees(settings.deliveryFee)}, or free above ${rupees(settings.freeDeliveryAbove)}.`],
+            ['Payment', 'Cash on delivery or UPI.'],
+            ['Quality', 'Every item is checked before packing. We replace produce you are not happy with.'],
+          ].map(([t, d]) => (
+            <div key={t}>
+              <dt className="font-bold">{t}</dt>
+              <dd className="mt-0.5 max-w-[34ch] text-ink/80">{d}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
     </>
   );
