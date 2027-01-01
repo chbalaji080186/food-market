@@ -377,3 +377,13 @@ export const PHOTOS: Record<string, Photo> = {
 
 /** Unsplash imgix URL sized for the given width (square crop). */
 export const photoUrl = (src: string, w = 600) => `${src}${src.includes('?') ? '&' : '?'}w=${w}&h=${w}&fit=crop&crop=entropy&auto=format&q=70`;
+
+/** Home page banner photos. They show no brand names, and are credited on /photo-credits/. */
+export const BANNER_PHOTOS = {
+  groceryList: { id: 'JlNzxCWPUBQ', src: 'https://images.unsplash.com/photo-1628527304201-b5e5bac05615?ixlib=rb-4.1.0', alt: 'vegetables in a net bag beside a notebook', by: 'Towfiqu barbhuiya', byUrl: 'https://unsplash.com/@towfiqu999999' },
+  snacks: { id: '5SeSg3SMNpQ', src: 'https://images.unsplash.com/photo-1649103989989-6980dbf74dda?ixlib=rb-4.1.0', alt: 'bowl of roasted cashews', by: 'Sahand Babali', byUrl: 'https://unsplash.com/@sahandbabali' },
+  household: { id: 'tYXBfhpZA1k', src: 'https://images.unsplash.com/photo-1585059895825-37c0b49b61a7?ixlib=rb-4.1.0', alt: 'grass broom', by: 'engin akyurt', byUrl: 'https://unsplash.com/@enginakyurt' },
+} satisfies Record<string, Photo>;
+
+/** The whole photo at a given width, uncropped. */
+export const bannerUrl = (src: string, w = 1000) => `${src}&w=${w}&auto=format&q=75`;

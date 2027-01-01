@@ -24,7 +24,7 @@ export default function Info({ params }: { params: { page: string } }) {
       <PageHeader title={p.title} crumbs={[[p.title]]} />
       <div className="container-site mt-4 grid gap-10 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-16">
         <article>
-          <p className="max-w-[68ch] text-lg text-ink/85">{p.intro}</p>
+          <p className="max-w-[68ch] whitespace-pre-line text-lg text-ink/85">{p.intro}</p>
           <div className={faq ? 'mt-6' : 'mt-6 space-y-6'}>
             {p.sections.map(([h, paras]) =>
               faq ? (

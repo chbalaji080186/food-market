@@ -6,7 +6,7 @@ export type InfoPage = { title: string; intro: string; sections: [string, string
 export const PAGES: Record<string, InfoPage> = {
   about: {
     title: 'About Us',
-    intro: `${SITE.name} is a neighbourhood grocery store built around one idea: good food and daily essentials should reach your door quickly, at honest prices.`,
+    intro: 'At SVS Mart, we have been supplying high-quality products to retail shops at wholesale prices for the past 6 years.\n\nNow, we bring the same wholesale prices directly to you! Shop for all your daily essentials at affordable prices, with guaranteed quality and convenient shopping.',
     sections: [
       ['Our story', [`${SITE.name} is run by ${SITE.legalName} in Nellore, serving families in the neighbourhood. We stock everyday groceries, fresh produce, household and personal care products, and deliver across our service area.`]],
       ['What we promise', ['Fresh produce sourced from local farms every morning.', 'Every packaged item checked for expiry and damage before it leaves the store.', 'The same price online as on our shelves, with no hidden charges.']],

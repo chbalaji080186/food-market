@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import HomeBanners, { AisleBanner } from '@/components/HomeBanners';
+import { BANNER_PHOTOS } from '@/lib/images';
 import ProductRow from '@/components/ProductRow';
 import { CategoryImage } from '@/components/ProductImage';
 import { CATEGORIES, GROUPS, categoriesInGroup, categoryImage, discountPct, getCategory, rupees } from '@/lib/data';
@@ -47,10 +48,10 @@ export default function Home() {
         return (
           <div key={g.slug}>
             {g.slug === 'snacks-drinks' && (
-              <AisleBanner image="/banners/snacks.jpg" tint="#fbe6c8" title="Snacks and cold drinks" text="Chips, namkeen, cookies and chocolates for movie nights and surprise guests." href="/categories/#snacks-drinks" cta="Shop snacks" />
+              <AisleBanner image={BANNER_PHOTOS.snacks.src} tint="#fee673" title="Snacks and cold drinks" text="Chips, namkeen, cookies and chocolates for movie nights and surprise guests." href="/categories/#snacks-drinks" cta="Shop snacks" />
             )}
             {g.slug === 'household' && (
-              <AisleBanner image="/banners/household.jpg" tint="#bfeee6" title="Stock up for the month" text="Detergents, dishwash, cleaners and personal care in one order." href="/categories/#household" cta="Shop household" />
+              <AisleBanner image={BANNER_PHOTOS.household.src} blend tint="#bfeee6" title="Stock up for the month" text="Detergents, dishwash, cleaners and personal care in one order." href="/categories/#household" cta="Shop household" />
             )}
             <ProductRow
               title={g.name}
