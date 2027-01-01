@@ -17,6 +17,10 @@ Desktop-first grocery store (with phone and tablet layouts) built with **Next.js
 
 Every deployment to the live shop gets a version number and an entry here, newest first. The same number is in `package.json`.
 
+### 2.0.2 (on preview, not live yet)
+
+- Removed the line "The same price online as on our shelves" from the About page.
+
 ### 2.0.1 (1 January 2027)
 
 - Replaced three home page banner photos that showed other companies' brands with unbranded, free-licence photos.
