@@ -13,6 +13,32 @@ Desktop-first grocery store (with phone and tablet layouts) built with **Next.js
 
 ---
 
+## Versions
+
+Every deployment to the live shop gets a version number and an entry here, newest first. The same number is in `package.json`.
+
+### 2.0.1 (1 January 2027)
+
+- Replaced three home page banner photos that showed other companies' brands with unbranded, free-licence photos.
+- Updated the About page: 6 years of wholesale supply, now direct to customers.
+- Credited the new photos on the photo credits page.
+- Started this release log.
+
+### 2.0.0 (1 January 2027)
+
+- Redesigned every shop page, with desktop, tablet and phone layouts.
+- Replaced the home page slider with two fixed banners, and grouped products by department.
+- Kept the main button on screen on phones in the product, cart and checkout pages.
+- Added navy and red from the logo alongside the green.
+- Moved the delivery area choice to the top of the page, so the pop-up no longer opens by itself.
+- Added design skills for Claude Code under `.claude/`.
+
+### 1.0.0
+
+- The shop as it was before the redesign.
+
+---
+
 ## Architecture
 
 ```
@@ -180,7 +206,7 @@ netlify/
   lib/shared.mts                 shared helpers (Blobs store, auth check, server-side prices)
 public/
   brand/                   SVS Mart logo and icon
-  banners/                 home page banner photos
+  banners/                 main home page banner photo
 spa/                       single-page build for the Claude artifact preview (npm run build:spa)
 netlify.toml               Netlify build settings
 ```
@@ -191,7 +217,7 @@ netlify.toml               Netlify build settings
 
 - **Store details:** `lib/site.ts` (address, phone, email, hours). Fees and delivery areas are managed live from *Admin → Delivery & Banners*.
 - **Logo / icon:** replace the files in `public/brand/` (keep the same names).
-- **Banners:** replace the files in `public/banners/`; the text is in `components/HomeBanners.tsx`.
+- **Banners:** the main photo is `public/banners/fresh-produce.jpg` and the other three are in `BANNER_PHOTOS` (`lib/images.ts`); the text is in `components/HomeBanners.tsx` and `app/(store)/page.tsx`.
 - **Products:** add from *Admin → Products & Stock*; built-in ones are in `lib/data.ts`.
 - **Policies:** `lib/content.ts` — review with a legal advisor before launch.
 - **SEO:** set your domain in `app/sitemap.ts` and `app/robots.ts`.
@@ -200,7 +226,6 @@ netlify.toml               Netlify build settings
 
 - **Real online payments:** UPI is simulated. Add Razorpay (server-side order creation and signature check in a Netlify Function) before taking online payments.
 - **Real customer OTP login:** customer sign-in is a demo (code `123456`). Orders work without it.
-- **Banner images:** some show third-party brand logos; replace with unbranded images if needed.
 
 ## Credits
 

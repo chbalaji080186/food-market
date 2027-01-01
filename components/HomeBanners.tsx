@@ -1,7 +1,7 @@
 import Link from 'next/link';
+import { BANNER_PHOTOS, bannerUrl } from '@/lib/images';
 
-// Banner photos live in /public/banners. Each has a plain area on the left, so the text
-// sits beside the picture on large screens and above it on phones.
+// The main photo is in /public/banners. The others are in BANNER_PHOTOS (lib/images.ts).
 
 /** Opening of the home page: fresh produce first, the grocery-list service beside it. */
 export default function HomeBanners() {
@@ -34,11 +34,11 @@ export default function HomeBanners() {
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/banners/grocery-list.jpg"
+            src={bannerUrl(BANNER_PHOTOS.groceryList.src, 900)}
             alt=""
-            width={1200}
-            height={669}
-            className="w-[34%] object-cover object-[56%_80%] sm:w-[45%] lg:order-first lg:h-[150px] lg:w-full lg:object-[80%_62%]"
+            width={900}
+            height={600}
+            className="w-[34%] object-cover object-[42%_50%] sm:w-[45%] lg:order-first lg:h-[150px] lg:w-full lg:object-[50%_38%]"
           />
         </div>
       </div>
@@ -46,14 +46,16 @@ export default function HomeBanners() {
   );
 }
 
-/** Wide photo band between aisles. */
-export function AisleBanner({ image, tint, title, text, href, cta }: { image: string; tint: string; title: string; text: string; href: string; cta: string }) {
+/** Wide photo band between aisles. `blend` tints a photo that has a white background. */
+export function AisleBanner({ image, tint, blend, title, text, href, cta }: { image: string; tint: string; blend?: boolean; title: string; text: string; href: string; cta: string }) {
   return (
     <section className="container-site mt-12 sm:mt-16">
       <div className="relative flex min-h-[200px] items-center overflow-hidden rounded-2xl" style={{ background: tint }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt="" width={1376} height={768} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[78%_74%] sm:object-[100%_74%]" />
-        <div className="absolute inset-y-0 left-0 w-[85%] sm:w-[62%]" style={{ background: `linear-gradient(90deg, ${tint} 0%, ${tint}f2 58%, ${tint}00 100%)` }} />
+        <div className="absolute inset-y-0 right-0 w-[52%] sm:w-[56%]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={bannerUrl(image)} alt="" width={1000} height={667} loading="lazy" className={`h-full w-full object-cover object-[62%_50%] ${blend ? 'mix-blend-multiply' : ''}`} />
+          <div className="absolute inset-y-0 left-0 w-2/5" style={{ background: `linear-gradient(90deg, ${tint}, ${tint}00)` }} />
+        </div>
         <div className="relative z-10 max-w-[12.5rem] py-5 pl-5 sm:max-w-[26rem] sm:p-9">
           <h2 className="text-[22px] leading-tight sm:text-[30px]">{title}</h2>
           <p className="mt-1.5 text-ink/80">{text}</p>
