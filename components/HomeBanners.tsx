@@ -54,7 +54,7 @@ export function AisleBanner({ image, tint, title, text, href, cta }: { image: st
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={image} alt="" width={1376} height={768} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[78%_74%] sm:object-[100%_74%]" />
         <div className="absolute inset-y-0 left-0 w-[85%] sm:w-[62%]" style={{ background: `linear-gradient(90deg, ${tint} 0%, ${tint}f2 58%, ${tint}00 100%)` }} />
-        <div className="relative z-10 max-w-[17rem] p-5 sm:max-w-[26rem] sm:p-9">
+        <div className="relative z-10 max-w-[12.5rem] py-5 pl-5 sm:max-w-[26rem] sm:p-9">
           <h2 className="text-[22px] leading-tight sm:text-[30px]">{title}</h2>
           <p className="mt-1.5 text-ink/80">{text}</p>
           <Link href={href} className="btn mt-4 bg-white text-ink hover:bg-mist">{cta}</Link>
