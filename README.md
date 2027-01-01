@@ -13,6 +13,25 @@ Desktop-first grocery store (with phone and tablet layouts) built with **Next.js
 
 ---
 
+## Versions
+
+Every deployment to the live shop gets a version number and an entry here, newest first. The same number is in `package.json`.
+
+### 2.0.0 (1 January 2027)
+
+- Redesigned every shop page, with desktop, tablet and phone layouts.
+- Replaced the home page slider with two fixed banners, and grouped products by department.
+- Kept the main button on screen on phones in the product, cart and checkout pages.
+- Added navy and red from the logo alongside the green.
+- Moved the delivery area choice to the top of the page, so the pop-up no longer opens by itself.
+- Added design skills for Claude Code under `.claude/`.
+
+### 1.0.0
+
+- The shop as it was before the redesign.
+
+---
+
 ## Architecture
 
 ```
