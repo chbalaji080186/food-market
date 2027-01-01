@@ -17,14 +17,14 @@ Desktop-first grocery store (with phone and tablet layouts) built with **Next.js
 
 Every deployment to the live shop gets a version number and an entry here, newest first. The same number is in `package.json`.
 
-### 2.0.3 (on preview, not live yet)
+### 2.0.3 (1 January 2027)
 
 - Each customer on a shared phone or computer now sees only their own orders, addresses, wishlist and cart.
 - Orders are accepted only for pincodes in the delivery areas set in the admin.
 - Delivery times that have already started are no longer offered. Express is offered from 8:00 AM to 8:30 PM.
 - Removed UPI from checkout until real online payments are connected. Customers pay by cash or UPI QR on delivery.
 
-### 2.0.2 (on preview, not live yet)
+### 2.0.2 (1 January 2027)
 
 - Removed the line "The same price online as on our shelves" from the About page.
 - Changed "Same prices as the store" to "Wholesale prices" on the Upload list page.
