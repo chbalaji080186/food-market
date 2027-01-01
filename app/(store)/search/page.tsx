@@ -20,15 +20,15 @@ function Results() {
   const title = q ? `Results for “${params.get('q')}”` : cat ? getCategory(cat)?.name ?? 'All products' : 'All products';
   return (
     <>
-      <PageHeader title={title} crumbs={[['Search']]} subtitle={`${list.length} products found`} />
-      <Listing key={q + cat} products={list} emptyText="No products found. Try another word, or upload your list and we’ll find it for you." />
+      <PageHeader title={title} crumbs={[['Search']]} />
+      <Listing key={q + cat} products={list} emptyText="Nothing matches that. Try another word, or send us your list and we’ll find it for you." />
     </>
   );
 }
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="container-site py-20 text-center text-ink/60">Loading…</div>}>
+    <Suspense fallback={<div className="container-site py-20 text-center text-ink/75">Loading…</div>}>
       <Results />
     </Suspense>
   );

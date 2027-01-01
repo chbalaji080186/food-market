@@ -15,7 +15,7 @@ export default function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className={`flex shrink-0 items-center ${light ? 'rounded-xl bg-white px-3 py-2' : ''}`} aria-label="SVS Mart home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/svs-mart-logo-sm.png" srcSet="/brand/svs-mart-logo-sm.png 1x, /brand/svs-mart-logo.png 2x" alt="SVS Mart — Shop Smart, Live Better" className={light ? 'h-12 w-auto' : 'h-[60px] w-auto'} />
+      <img src="/brand/svs-mart-logo-sm.png" srcSet="/brand/svs-mart-logo-sm.png 1x, /brand/svs-mart-logo.png 2x" alt="SVS Mart — Shop Smart, Live Better" width={307} height={140} className={light ? 'h-12 w-auto' : 'h-11 w-auto lg:h-14'} />
     </Link>
   );
 }

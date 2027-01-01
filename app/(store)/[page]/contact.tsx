@@ -11,13 +11,13 @@ export default function ContactView() {
   const [err, setErr] = useState('');
   return (
     <>
-      <PageHeader title="Contact Us" crumbs={[['Contact']]} subtitle="We usually reply within a few hours during store hours." />
-      <div className="container-site mt-8 grid grid-cols-2 gap-8">
-        <div className="card p-8">
+      <PageHeader title="Contact us" crumbs={[['Contact']]} subtitle="We usually reply within a few hours during store hours." />
+      <div className="container-site mt-5 grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
           {sent ? (
-            <div className="py-16 text-center">
-              <h2 className="text-3xl font-semibold">Thanks, {f.name.split(' ')[0]}!</h2>
-              <p className="mt-2 text-ink/65">Your message is with our team. We’ll get back to you soon.</p>
+            <div className="rounded-xl bg-brand-50 p-6 sm:p-10">
+              <h2 className="text-3xl">Thanks, {f.name.split(' ')[0]}!</h2>
+              <p className="mt-2 text-ink/80">Your message is with our team. We’ll get back to you soon.</p>
               <button onClick={() => { setSent(false); setF({ name: '', phone: '', email: '', message: '' }); }} className="btn-outline mt-6">Send another message</button>
             </div>
           ) : (
@@ -30,14 +30,14 @@ export default function ContactView() {
               }}
               className="space-y-4"
             >
-              <h2 className="text-2xl font-semibold">Send us a message</h2>
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className="label" htmlFor="ct-name">Name</label><input id="ct-name" className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-                <div><label className="label" htmlFor="ct-phone">Phone</label><input id="ct-phone" className="input" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
+              <h2 className="text-2xl">Send us a message</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div><label className="label" htmlFor="ct-name">Name</label><input id="ct-name" name="name" autoComplete="name" className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+                <div><label className="label" htmlFor="ct-phone">Phone</label><input id="ct-phone" name="phone" type="tel" autoComplete="tel" className="input" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
               </div>
-              <div><label className="label" htmlFor="ct-email">Email</label><input id="ct-email" type="email" className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
+              <div><label className="label" htmlFor="ct-email">Email</label><input id="ct-email" name="email" autoComplete="email" spellCheck={false} type="email" className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
               <div><label className="label" htmlFor="ct-msg">Message</label><textarea id="ct-msg" rows={5} className="input" value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
-              {err && <p className="text-sm font-semibold text-red-600" role="alert">{err}</p>}
+              {err && <p className="font-semibold text-offer" role="alert">{err}</p>}
               <button className="btn-primary px-8">Send message</button>
             </form>
           )}
@@ -57,13 +57,13 @@ export default function ContactView() {
               <text x="290" y="100" fontSize="16" fontWeight="700" fill="#11512e">SVS Mart</text>
             </svg>
           </div>
-          <div className="card space-y-4 p-7 text-[15px]">
+          <div className="space-y-4">
             <p className="flex gap-3"><IconPin className="h-5 w-5 shrink-0 text-brand-500" /> {SITE.address}</p>
-            <p className="flex gap-3"><IconPhone className="h-5 w-5 shrink-0 text-brand-500" /> <span><a href={`tel:${SITE.phoneHref}`} className="hover:text-brand-600">{SITE.phone}</a> · <a href={`mailto:${SITE.email}`} className="hover:text-brand-600">{SITE.email}</a></span></p>
+            <p className="flex gap-3"><IconPhone className="h-5 w-5 shrink-0 text-brand-500" /> <span><a href={`tel:${SITE.phoneHref}`} className="hover:text-brand-600">{SITE.phone}</a> · <a href={`mailto:${SITE.email}`} className="break-all hover:text-brand-600">{SITE.email}</a></span></p>
             <p className="flex gap-3"><IconClock className="h-5 w-5 shrink-0 text-brand-500" /> Delivery hours: {SITE.deliveryHours}</p>
-            <div className="mt-2 rounded-xl bg-brand-50 p-4 text-sm">
+            <div className="mt-2 border-t border-ink/10 pt-4">
               <p className="font-semibold">Business details</p>
-              <dl className="mt-2 grid grid-cols-[110px_minmax(0,1fr)] gap-y-1 text-ink/75">
+              <dl className="mt-2 grid grid-cols-[8rem_minmax(0,1fr)] gap-y-1 text-ink/75">
                 <dt>Trade name</dt><dd className="font-semibold text-ink">{SITE.legalName}</dd>
                 <dt>GSTIN</dt><dd>{SITE.gstin}</dd>
                 <dt>FSSAI Lic. No.</dt><dd>{SITE.fssai}</dd>

@@ -9,7 +9,7 @@
 | Preview (review changes before going live) | https://preview--svs-mart.netlify.app |
 | Netlify project | https://app.netlify.com/projects/svs-mart |
 
-Desktop-first grocery store built with **Next.js 14 (static export) + TypeScript + Tailwind CSS**, hosted on **Netlify** (free plan) with **Netlify Functions**, **Netlify Blobs** and an **Edge Function** for the admin login.
+Phone-first grocery store built with **Next.js 14 (static export) + TypeScript + Tailwind CSS**, hosted on **Netlify** (free plan) with **Netlify Functions**, **Netlify Blobs** and an **Edge Function** for the admin login.
 
 ---
 
@@ -55,7 +55,7 @@ Production and preview use **separate** Blobs stores, so testing on the preview 
 
 ## Features
 
-- **Storefront:** location picker, banner slider, category grids, best sellers and offers, search and filters, product pages, cart, 4-step checkout (Cash on Delivery / UPI — UPI is simulated), order confirmation.
+- **Storefront:** location picker, home banners, category aisles, best sellers and offers, search and filters, product pages, cart, 4-step checkout (Cash on Delivery / UPI — UPI is simulated), order confirmation.
 - **Customer account:** demo OTP login (code `123456`), My Orders with live status, cancel while "Placed", addresses, wishlist, delete account.
 - **Upload My List:** customers send a photo of their grocery list; it appears in the admin.
 - **Admin (`/admin/`):** dashboard, all orders with status updates and CSV export, add/delete products with photo upload, price/stock edits, uploaded lists, delivery fees and areas.
@@ -163,7 +163,7 @@ app/
   (store)/                 storefront pages (home, category, product, item, search, cart,
                            checkout, account, upload-list, about/help/…, photo-credits)
   admin/                   admin dashboard
-components/                Header, Footer, Logo, HeroSlider, ProductCard, ProductImage, Listing…
+components/                Header, TabBar, Footer, Logo, HomeBanners, ProductCard, ProductImage, Listing…
 lib/
   site.ts                  store name, address, phone, hours, default fees & areas
   data.ts                  categories and built-in products
@@ -191,7 +191,7 @@ netlify.toml               Netlify build settings
 
 - **Store details:** `lib/site.ts` (address, phone, email, hours). Fees and delivery areas are managed live from *Admin → Delivery & Banners*.
 - **Logo / icon:** replace the files in `public/brand/` (keep the same names).
-- **Banners:** replace the files in `public/banners/`; the text is in `components/HeroSlider.tsx`.
+- **Banners:** replace the files in `public/banners/`; the text is in `components/HomeBanners.tsx`.
 - **Products:** add from *Admin → Products & Stock*; built-in ones are in `lib/data.ts`.
 - **Policies:** `lib/content.ts` — review with a legal advisor before launch.
 - **SEO:** set your domain in `app/sitemap.ts` and `app/robots.ts`.

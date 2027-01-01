@@ -31,3 +31,7 @@ export const IconCheck = ({ className }: P) => base(<path d="m5 12 5 5L20 7" />,
 export const IconLeaf = ({ className }: P) => base(<><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15" /><path d="M5 19 13 11" /></>, className);
 export const IconBox = ({ className }: P) => base(<><path d="M3 7l9-4 9 4v10l-9 4-9-4V7Z" /><path d="M3 7l9 4 9-4M12 11v10" /></>, className);
 export const IconLocate = ({ className }: P) => base(<><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="8" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2" /></>, className);
+export const IconHome = ({ className }: P) => base(<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8Z" />, className);
+export const IconFilter = ({ className }: P) => base(<><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.5" /><circle cx="8" cy="17" r="2.5" /></>, className);
+export const IconPlus = ({ className }: P) => base(<path d="M12 5v14M5 12h14" />, className);
+export const IconMinus = ({ className }: P) => base(<path d="M5 12h14" />, className);

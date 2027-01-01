@@ -397,7 +397,7 @@ function Settings() {
             <div><label className="label" htmlFor="st-fee">Delivery fee (₹)</label><input id="st-fee" type="number" className="input" value={s.settings.deliveryFee} onChange={(e) => s.setSettings({ deliveryFee: Math.max(0, +e.target.value || 0) })} /></div>
           </div>
           <h2 className="pt-4 font-sans text-lg font-bold">Hero banners</h2>
-          <p className="text-sm text-ink/65">Banners live in <code className="rounded bg-black/5 px-1">components/HeroSlider.tsx</code> (the `banners` table in Supabase for production): kicker, title, text, button and link for each slide.</p>
+          <p className="text-sm text-ink/65">Banners live in <code className="rounded bg-black/5 px-1">components/HomeBanners.tsx</code> (the `banners` table in Supabase for production): kicker, title, text, button and link for each slide.</p>
         </div>
         <div className="card p-6">
           <h2 className="mb-4 font-sans text-lg font-bold">Delivery areas</h2>

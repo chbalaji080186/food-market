@@ -15,7 +15,7 @@ export default function ProductImage({
   const src = product.image.includes('images.unsplash.com') ? product.image.replace(/w=\d+&h=\d+/, `w=${size}&h=${size}`) : product.image;
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={product.name} loading="lazy" decoding="async" className={`rounded-[14px] bg-black/5 object-cover ${className}`} />
+    <img src={src} alt={product.name} width={size} height={size} loading="lazy" decoding="async" className={`rounded-xl bg-mist object-cover ${className}`} />
   );
 }
 

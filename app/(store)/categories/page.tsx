@@ -5,21 +5,26 @@ import { GROUPS, PRODUCTS, categoriesInGroup, categoryImage } from '@/lib/data';
 
 export const metadata = { title: 'All Categories' };
 
+const itemCount = (slug: string) => {
+  const n = PRODUCTS.filter((p) => p.category === slug).length;
+  return `${n} ${n === 1 ? 'product' : 'products'}`;
+};
+
 export default function Categories() {
   return (
     <>
-      <PageHeader title="All Categories" crumbs={[['Categories']]} subtitle="Everything your kitchen and home needs, in one place." />
+      <PageHeader title="All categories" crumbs={[['Categories']]} />
       <div className="container-site">
         {GROUPS.map((g) => (
-          <section key={g.slug} id={g.slug} className="mt-10 scroll-mt-40">
+          <section key={g.slug} id={g.slug} className="mt-10 scroll-mt-36 sm:mt-12">
             <h2 className="section-title mb-4">{g.name}</h2>
-            <div className="grid grid-cols-4 gap-5">
+            <div className="grid grid-cols-3 gap-x-4 gap-y-5 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
               {categoriesInGroup(g.slug).map((c) => (
-                <Link key={c.slug} href={`/category/${c.slug}/`} className="card group flex items-center gap-4 p-4 hover:shadow-lg">
-                  <CategoryImage c={c} image={categoryImage(c.slug)} className="h-20 w-20 shrink-0" />
-                  <span>
+                <Link key={c.slug} href={`/category/${c.slug}/`} className="group block">
+                  <CategoryImage c={c} image={categoryImage(c.slug)} className="aspect-square w-full" />
+                  <span className="mt-2 block leading-tight">
                     <span className="block font-semibold group-hover:text-brand-600">{c.name}</span>
-                    <span className="text-sm text-ink/55">{PRODUCTS.filter((p) => p.category === c.slug).length} products</span>
+                    <span className="text-[15px] text-ink/70">{itemCount(c.slug)}</span>
                   </span>
                 </Link>
               ))}
