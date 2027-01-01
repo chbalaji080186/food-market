@@ -10,6 +10,8 @@ export const SITE = {
   phone: '+91 93468 27241',
   phoneHref: '+919346827241',
   email: 'himacream0861@gmail.com',
+  /** Sender of sign-in codes. Its domain must be verified at resend.com. */
+  signInFrom: 'SVS Mart <login@mail.balajich.com>',
   deliveryHours: '8:00 AM – 9:00 PM, all days',
   freeDeliveryAbove: 499,
   deliveryFee: 30,

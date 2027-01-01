@@ -1,19 +1,19 @@
 'use client';
 
-// Demo admin panel. In production protect /admin with Supabase Auth + an `is_admin` role check
-// and read/write the tables in supabase/schema.sql instead of browser storage.
+// Store admin. /admin is behind a login (netlify/edge-functions/admin-auth.ts), and so is every /admin/api call.
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { LogoMark } from '@/components/Logo';
 import ProductImage from '@/components/ProductImage';
-import { IconBox, IconGrid, IconTag, IconTruck, IconUpload } from '@/components/Icons';
+import { IconBox, IconGrid, IconTag, IconTruck, IconUpload, IconUser } from '@/components/Icons';
 import { CATEGORIES, getCategory, rupees } from '@/lib/data';
-import { useStore, type OrderStatus } from '@/lib/store';
+import { useStore, type Customer, type OrderStatus } from '@/lib/store';
 
 const TABS = [
   ['dashboard', 'Dashboard', IconGrid],
   ['orders', 'Orders', IconBox],
+  ['customers', 'Customers', IconUser],
   ['products', 'Products & Stock', IconTag],
   ['lists', 'Uploaded Lists', IconUpload],
   ['delivery', 'Delivery & Banners', IconTruck],
@@ -56,11 +56,12 @@ export default function Admin() {
           </button>
         ))}
         <Link href="/" className="mt-auto rounded-xl border border-white/15 px-4 py-2.5 text-center text-sm font-semibold hover:bg-white/10">← View store</Link>
-        <p className="mt-3 px-2 text-[11px] text-white/45">Demo mode · data stays in this browser</p>
+        <p className="mt-3 px-2 text-[11px] text-white/45">{s.api === 'online' ? 'Connected to the store server' : 'Demo mode · data stays in this browser'}</p>
       </aside>
       <main className="p-8">
         {tab === 'dashboard' && <Dashboard go={go} />}
         {tab === 'orders' && <Orders />}
+        {tab === 'customers' && <Customers />}
         {tab === 'products' && <Products />}
         {tab === 'lists' && <Lists />}
         {tab === 'delivery' && <Settings />}
@@ -157,7 +158,9 @@ function SampleData() {
 }
 
 function toCsv(rows: (string | number)[][]) {
-  return rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  // Customers type some of this text. A leading apostrophe stops Excel from running it as a formula.
+  const cell = (c: string | number) => `"${String(c).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+  return rows.map((r) => r.map(cell).join(',')).join('\n');
 }
 
 function Orders() {
@@ -208,6 +211,96 @@ function Orders() {
           </tbody>
         </table>
       </div>
+    </>
+  );
+}
+
+const day = (d: string | null, time = false) => (d ? new Date(d).toLocaleString('en-IN', { dateStyle: 'medium', ...(time && { timeStyle: 'short' }) }) : '—');
+const addressText = (a: Customer['addresses'][number]) => `${a.line}, ${a.area} – ${a.pincode}`;
+
+function Customers() {
+  const { s, online, orders } = useAdminData();
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState<'All' | 'Accounts' | 'Guests'>('All');
+  const [open, setOpen] = useState<string | null>(null);
+  const all = online ? s.adminCustomers : [];
+  const text = q.trim().toLowerCase();
+  const list = all
+    .filter((c) => (kind === 'All' || c.guest === (kind === 'Guests')) && (!text || [c.name, c.email, c.phone, ...c.addresses.map(addressText)].join(' ').toLowerCase().includes(text)))
+    .sort((a, b) => (b.lastOrder ?? b.joined ?? '').localeCompare(a.lastOrder ?? a.joined ?? ''));
+  const download = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([toCsv([
+      ['Name', 'Type', 'Email', 'Mobile', 'Addresses', 'Signed up', 'Last sign-in', 'Orders', 'Total spent', 'Last order'],
+      ...list.map((c) => [c.name, c.guest ? 'Guest' : 'Account', c.email, c.phone, c.addresses.map(addressText).join('; '), c.joined ?? '', c.lastSignIn ?? '', c.orderIds.length, c.spent, c.lastOrder ?? '']),
+    ])], { type: 'text/csv' }));
+    a.download = `svs-mart-customers-${new Date().toLocaleDateString('en-CA')}.csv`;
+    a.click();
+  };
+  const accounts = all.filter((c) => !c.guest).length;
+  return (
+    <>
+      <H t="Customers">
+        {online && <button onClick={() => s.loadAdmin()} className="btn-ghost border border-black/10 bg-white">Refresh</button>}
+        <input className="input w-64 bg-white" placeholder="Name, email, mobile or area" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search customers" />
+        <select className="input w-36 bg-white" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} aria-label="Customer type"><option>All</option><option>Accounts</option><option>Guests</option></select>
+        <button onClick={download} disabled={!list.length} className="btn-primary">Export CSV</button>
+      </H>
+      <p className="mb-4 text-sm text-ink/65">{accounts} with an account, {all.length - accounts} {all.length - accounts === 1 ? 'guest' : 'guests'}. Guests ordered without signing in, so their orders are grouped by mobile number and there is no email or sign-up date. Cancelled orders are not counted in total spent.</p>
+      <div className="card overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-brand-50 text-left text-xs uppercase tracking-wide text-ink/60"><tr><th className="px-5 py-3">Customer</th><th>Contact</th><th>Signed up</th><th>Last sign-in</th><th>Orders</th><th>Total spent</th><th className="pr-5" /></tr></thead>
+          <tbody>
+            {list.length === 0 && <tr><td colSpan={7} className="py-12 text-center text-ink/55">{!online ? 'Customers show here on the live and preview sites.' : all.length ? 'No customers match.' : 'No customers yet.'}</td></tr>}
+            {list.map((c) => (
+              <CustomerRows key={c.id} c={c} open={open === c.id} toggle={() => setOpen(open === c.id ? null : c.id)} orders={orders.filter((o) => c.orderIds.includes(o.id))} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function CustomerRows({ c, open, toggle, orders }: { c: Customer; open: boolean; toggle: () => void; orders: ReturnType<typeof useAdminData>['orders'] }) {
+  return (
+    <>
+      <tr className="border-t border-black/5">
+        <td className="px-5 py-3"><b>{c.name || 'No name yet'}</b><span className={`chip ml-2 ${c.guest ? 'bg-black/5 text-ink/70' : 'bg-brand-100 text-brand-700'}`}>{c.guest ? 'Guest' : 'Account'}</span></td>
+        <td className="py-3">{c.phone || '—'}{c.email && <><br /><span className="break-all text-xs text-ink/60">{c.email}</span></>}</td>
+        <td className="py-3">{day(c.joined)}</td>
+        <td className="py-3">{day(c.lastSignIn, true)}</td>
+        <td className="py-3 tabular-nums">{c.orderIds.length}</td>
+        <td className="py-3 font-bold tabular-nums">{rupees(c.spent)}</td>
+        <td className="py-3 pr-5 text-right"><button onClick={toggle} aria-expanded={open} className="font-semibold text-brand-600 hover:underline">{open ? 'Hide' : 'Details'}</button></td>
+      </tr>
+      {open && (
+        <tr className="bg-mist">
+          <td colSpan={7} className="px-5 py-5">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-8">
+              <div>
+                <h2 className="mb-2 font-sans text-sm font-bold">Delivery addresses</h2>
+                {c.addresses.length === 0 ? <p className="text-ink/60">None saved.</p> : (
+                  <ul className="space-y-3">{c.addresses.map((a) => <li key={a.id + a.line}><b>{a.label}</b> · {a.name}, {a.phone}<br /><span className="text-ink/70">{addressText(a)}</span></li>)}</ul>
+                )}
+              </div>
+              <div>
+                <h2 className="mb-2 font-sans text-sm font-bold">{orders.length > 10 ? 'Last 10 orders' : 'Orders'}</h2>
+                {orders.length === 0 ? <p className="text-ink/60">No orders yet.</p> : (
+                  <table className="w-full"><tbody>{orders.slice(0, 10).map((o) => (
+                    <tr key={o.id} className="border-t border-black/5 align-top">
+                      <td className="py-2 pr-3"><b>{o.id}</b><br /><span className="text-xs text-ink/60">{day(o.createdAt, true)}</span></td>
+                      <td className="py-2 pr-3 text-xs text-ink/70">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')}</td>
+                      <td className="py-2 pr-3 font-semibold tabular-nums">{rupees(o.total)}</td>
+                      <td className="py-2 text-right"><span className={`chip ${badge[o.status]}`}>{o.status}</span></td>
+                    </tr>
+                  ))}</tbody></table>
+                )}
+              </div>
+            </div>
+          </td>
+        </tr>
+      )}
     </>
   );
 }

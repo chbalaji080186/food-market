@@ -52,6 +52,8 @@ export type StoredOrder = {
   items: { id: string; name: string; unit: string; price: number; qty: number }[];
   subtotal: number; deliveryFee: number; total: number;
   address: Address; slot: string; payment: 'COD' | 'UPI'; status: OrderStatus; customer: string;
+  /** Id of the signed-in customer who placed it; guests have none. */
+  account?: string;
 };
 export type StoredList = { id: string; token: string; createdAt: string; name: string; phone: string; note: string; status: ListStatus };
 export type Settings = { freeDeliveryAbove: number; deliveryFee: number; areas: { name: string; pincode: string; eta: number }[] };

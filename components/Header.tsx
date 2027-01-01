@@ -84,7 +84,7 @@ export default function Header() {
           <nav className="hidden items-center lg:flex" aria-label="Account">
             <Link href={store.user ? '/account/' : '/login/'} className={iconLink}>
               <IconUser className="h-6 w-6" />
-              <span className="max-w-[7rem] truncate">{store.user ? store.user.name.split(' ')[0] : 'Sign in'}</span>
+              <span className="max-w-[7rem] truncate">{store.user ? store.user.name.split(' ')[0] || 'Account' : 'Sign in'}</span>
             </Link>
             <Link href="/account/#wishlist" className={iconLink} aria-label={`Wishlist, ${store.wishlist.length} items`}>
               <IconHeart className="h-6 w-6" />

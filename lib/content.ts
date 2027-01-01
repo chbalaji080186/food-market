@@ -30,9 +30,9 @@ export const PAGES: Record<string, InfoPage> = {
     title: 'Privacy Policy',
     intro: `This policy explains what information ${SITE.name} (operated by ${SITE.legalName}) collects, why, and the choices you have. Last updated: December 2026.`,
     sections: [
-      ['Information we collect', ['Account details you give us: name, mobile number, email and delivery addresses.', 'Order details: items purchased, payment method (we never store full card or UPI PIN details) and delivery instructions.', 'Grocery list photos you upload, used only to prepare your order.', 'Basic device and usage data to keep the site secure and working.']],
-      ['How we use it', ['To process and deliver your orders and contact you about them.', 'To improve our product range, pricing and service.', 'To send offers, only if you opt in. You can unsubscribe at any time.']],
-      ['Sharing', ['We share only what is needed with our payment processor and delivery staff. We do not sell your personal information.']],
+      ['Information we collect', ['Account details you give us: name, mobile number, email and delivery addresses.', 'Order details: items purchased, payment method (we never store full card or UPI PIN details) and delivery instructions.', 'Grocery list photos you upload, used only to prepare your order.', 'Basic device and usage data to keep the site secure and working.', 'If you sign in, a cookie that keeps you signed in for up to 30 days. We do not use it for advertising.']],
+      ['How we use it', ['To process and deliver your orders and contact you about them.', 'To email you a one-time code when you sign in.', 'To improve our product range, pricing and service.', 'To send offers, only if you opt in. You can unsubscribe at any time.']],
+      ['Sharing', ['We share only what is needed with our payment processor, our delivery staff and the email service that sends sign-in codes. We do not sell your personal information.']],
       ['Retention & deletion', ['We keep order records as required by tax law. You can delete your account from My Account → Delete Account, or by contacting us.']],
       ['Contact', [`Questions about privacy? Email ${SITE.email} or call ${SITE.phone}.`]],
     ],
@@ -43,7 +43,7 @@ export const PAGES: Record<string, InfoPage> = {
     sections: [
       ['Orders', ['An order is confirmed once you receive an order ID. We may cancel an order if an item is out of stock, the address is outside our service area, or the price shown was clearly an error — you will be informed and refunded if you paid online.']],
       ['Prices & availability', ['Prices include applicable taxes and may change without notice. Fresh produce weights can vary slightly; you are charged for the quantity delivered.']],
-      ['Your account', ['Keep your login details private. You are responsible for activity on your account. Provide accurate contact and address details so we can deliver.']],
+      ['Your account', ['Never share a sign-in code. We will not ask you for it. You are responsible for activity on your account. Provide accurate contact and address details so we can deliver.']],
       ['Acceptable use', ['Do not misuse the website, attempt to disrupt it, or place fraudulent orders. We may suspend accounts that do.']],
       ['Liability', ['We take care to describe products accurately, but packaging and labels from manufacturers are the final reference for ingredients and allergens.']],
       ['Governing law', ['These terms are governed by the laws of India. Disputes are subject to the jurisdiction of the courts at Nellore, Andhra Pradesh.']],
