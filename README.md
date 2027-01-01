@@ -17,6 +17,14 @@ Desktop-first grocery store (with phone and tablet layouts) built with **Next.js
 
 Every deployment to the live shop gets a version number and an entry here, newest first. The same number is in `package.json`.
 
+### 2.1.0 (not live yet)
+
+- Customers sign in with a one-time code sent to their email. This replaces the demo sign-in that showed everyone the code 123456.
+- Profile, addresses, wishlist and orders are saved to the account, so they appear on every device after signing in.
+- Each customer sees only their own orders, and signing out removes their details from that browser.
+- New **Customers** page in the admin: contact details, addresses, sign-up date, last sign-in, orders and total spent, with CSV export. Guests are listed separately by mobile number.
+- Updated the Privacy Policy and Terms to cover sign-in emails and the sign-in cookie.
+
 ### 2.0.3 (1 January 2027)
 
 - Each customer on a shared phone or computer now sees only their own orders, addresses, wishlist and cart.
@@ -85,7 +93,8 @@ Every deployment to the live shop gets a version number and an entry here, newes
 | Customer orders and order status | Netlify Blobs (customer keeps a private token to see their order) |
 | Uploaded grocery lists + photos | Netlify Blobs |
 | Delivery fee, free-delivery threshold, delivery areas | Netlify Blobs |
-| Cart, wishlist, saved addresses, demo sign-in | Customer's own browser (localStorage) |
+| Customer accounts: profile, addresses, wishlist, sign-in sessions | Netlify Blobs (keys starting `auth/`) |
+| Cart, and a guest's wishlist, addresses and orders | Customer's own browser (localStorage) |
 
 Production and preview use **separate** Blobs stores, so testing on the preview never touches live data.
 
@@ -94,9 +103,9 @@ Production and preview use **separate** Blobs stores, so testing on the preview 
 ## Features
 
 - **Storefront:** location picker, home banners, category aisles, best sellers and offers, search and filters, product pages, cart, 4-step checkout (Cash on Delivery), order confirmation.
-- **Customer account:** demo OTP login (code `123456`), My Orders with live status, cancel while "Placed", addresses, wishlist, delete account.
+- **Customer account:** sign-in with a one-time email code, My Orders with live status, cancel while "Placed", addresses, wishlist, delete account.
 - **Upload My List:** customers send a photo of their grocery list; it appears in the admin.
-- **Admin (`/admin/`):** dashboard, all orders with status updates and CSV export, add/delete products with photo upload, price/stock edits, uploaded lists, delivery fees and areas.
+- **Admin (`/admin/`):** dashboard, all orders with status updates and CSV export, customer list with details, add/delete products with photo upload, price/stock edits, uploaded lists, delivery fees and areas.
 - **Pages:** About, Help/FAQ, Contact, Privacy, Terms, Refund & Cancellation, Photo credits.
 
 ---
@@ -121,13 +130,18 @@ Production and preview use **separate** Blobs stores, so testing on the preview 
    |---|---|---|
    | `ADMIN_USER` | admin username (e.g. `administrator`) | All |
    | `ADMIN_PASSWORD` | strong password — tick **Contains secret values** | **Production** and **Branch deploys** |
+   | `RESEND_API_KEY` | key from resend.com with **Sending access** — tick **Contains secret values** | **Production** and **Branch deploys** |
 
    Secret variables need a value for each context you use; without `ADMIN_PASSWORD` the admin shows "Admin login is not configured" and stays locked.
    After changing a variable, **redeploy** for it to take effect.
 
-4. **Netlify Blobs** needs no setup — it is created automatically on first use.
+4. **Sign-in emails** are sent by [Resend](https://resend.com) (free plan: 100 emails a day, 3,000 a month).
+   - Add and verify the sending domain in Resend → *Domains*. The sender address is `signInFrom` in `lib/site.ts`.
+   - Without `RESEND_API_KEY` nobody can sign in, and the sign-in page says so. Customers can still order as guests.
 
-5. **Site name / domain**
+5. **Netlify Blobs** needs no setup — it is created automatically on first use.
+
+6. **Site name / domain**
    - Rename: *Project configuration → General → Change project name* (currently `svs-mart`).
    - Own domain (e.g. `svsmart.in`): *Domain management → Add a domain*, then point DNS as Netlify instructs. HTTPS is automatic.
 
@@ -213,8 +227,12 @@ netlify/
   functions/catalog.mts          GET  /api/catalog            products added in admin + edits
   functions/product-image.mts    GET  /api/image/:id          uploaded product photos
   functions/store-api.mts        GET  /api/settings · POST /api/orders, /api/orders/status, /api/lists
+  functions/auth-start.mts       POST /api/auth/start         emails a sign-in code
+  functions/auth-api.mts         /api/auth/*                  check the code, account data, sign out, delete
+  functions/auth-cleanup.mts     daily: removes expired codes and sessions
   functions/admin-catalog.mts    POST /admin/api/catalog      add/delete products, price/stock edits
-  functions/admin-api.mts        /admin/api/orders, /admin/api/lists, /admin/api/settings, list photos
+  functions/admin-api.mts        /admin/api/orders, /admin/api/customers, /admin/api/lists, /admin/api/settings, list photos
+  lib/auth.mts                   codes, sessions and accounts
   lib/shared.mts                 shared helpers (Blobs store, auth check, server-side prices)
 public/
   brand/                   SVS Mart logo and icon
@@ -237,7 +255,6 @@ netlify.toml               Netlify build settings
 ## Not done yet
 
 - **Real online payments:** checkout offers Cash on Delivery only. Add Razorpay (server-side order creation and signature check in a Netlify Function) before taking online payments.
-- **Real customer OTP login:** customer sign-in is a demo (code `123456`). Orders work without it.
 
 ## Credits
 

@@ -5,6 +5,7 @@
 //   POST /api/lists             upload a grocery list photo
 import type { Context } from '@netlify/functions';
 import { isServiced, notServiced, openSlots } from '../../lib/site.ts';
+import { currentAccount, linkOrder } from '../lib/auth.mts';
 import { catalogStore, clip, json, newId, newToken, priceBook, readSettings, type StoredList, type StoredOrder } from '../lib/shared.mts';
 
 const PHONE = /^\d{10}$/, PIN = /^\d{6}$/;
@@ -47,6 +48,10 @@ export default async (req: Request, context: Context) => {
       if (p.stock <= 0) return json({ error: `${p.name} is out of stock.` }, 409);
       lines.push({ id: String(it.id), name: p.name, unit: p.unit, price: p.price, qty });
     }
+    // A signed-in customer's order is linked to their account, so they see it on every device.
+    const account = body.signedIn ? await currentAccount(req, store) : null;
+    if (body.signedIn && !account) return json({ error: 'Your sign-in has ended. Sign in again, or place the order as a guest.', signedOut: true }, 401);
+
     const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
     const deliveryFee = subtotal >= settings.freeDeliveryAbove ? 0 : settings.deliveryFee;
     const order: StoredOrder = {
@@ -55,13 +60,16 @@ export default async (req: Request, context: Context) => {
       slot, payment: 'COD',
       status: 'Placed', customer: clip(body.customer, 60) || address.name,
     };
+    if (account) order.account = account.user.id;
     await store.setJSON(`orders/${order.id}`, order);
-    return json({ ok: true, order });
+    if (account) await linkOrder(store, account.user.id, order.id);
+    const { account: _a, ...pub } = order;
+    return json({ ok: true, order: pub });
   }
 
   if (path === '/api/orders/status') {
     const wanted = (Array.isArray(body.orders) ? body.orders : []).slice(0, 50) as { id: string; token: string }[];
-    const out: Omit<StoredOrder, 'token'>[] = [];
+    const out: Omit<StoredOrder, 'token' | 'account'>[] = [];
     for (const w of wanted) {
       const id = clip(w?.id, 40);
       if (!/^[A-Z0-9]+$/.test(id)) continue;
@@ -71,7 +79,7 @@ export default async (req: Request, context: Context) => {
         o.status = 'Cancelled';
         await store.setJSON(`orders/${id}`, o);
       }
-      const { token: _t, ...pub } = o;
+      const { token: _t, account: _a, ...pub } = o;
       out.push(pub);
     }
     return json({ ok: true, orders: out });

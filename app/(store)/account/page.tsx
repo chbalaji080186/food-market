@@ -45,7 +45,7 @@ export default function Account() {
 
   return (
     <>
-      <PageHeader title="My account" crumbs={[['Account']]} subtitle={s.user ? `Signed in as ${s.user.name}` : 'Guest — sign in to sync orders across devices'} />
+      <PageHeader title="My account" crumbs={[['Account']]} subtitle={s.user ? `Signed in as ${s.user.name || s.user.email}` : 'You are not signed in. Sign in to see your orders on any device.'} />
       <div className="container-site mt-5 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
         <nav aria-label="Account sections" className="snap-row bleed !gap-2 self-start lg:!flex-col lg:!gap-1">
           {TABS.map(([k, l, I]) => (
@@ -56,7 +56,7 @@ export default function Account() {
             </button>
           ))}
           {s.user ? (
-            <button onClick={() => { s.logout(); s.notify('Signed out'); }} className="btn shrink-0 whitespace-nowrap border border-ink/20 hover:bg-mist lg:mt-2">Sign out</button>
+            <button onClick={async () => { const r = await s.logout(); s.notify(r.ok ? 'Signed out' : r.error ?? 'Could not sign out'); }} className="btn shrink-0 whitespace-nowrap border border-ink/20 hover:bg-mist lg:mt-2">Sign out</button>
           ) : (
             <Link href="/login/" className="btn-primary order-first shrink-0 lg:order-none lg:mt-2">Sign in</Link>
           )}
@@ -129,18 +129,29 @@ function Empty({ text, cta }: { text: string; cta: [string, string] }) {
 function Profile() {
   const s = useStore();
   const [name, setName] = useState(s.user?.name ?? '');
-  const [email, setEmail] = useState(s.user?.email ?? '');
+  const [phone, setPhone] = useState(s.user?.phone ?? '');
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+  // The server's copy can arrive after the page opens.
+  useEffect(() => { setName(s.user?.name ?? ''); setPhone(s.user?.phone ?? ''); }, [s.user?.name, s.user?.phone]);
   if (!s.user) return <Empty text="Sign in to manage your profile." cta={['Sign in', '/login/']} />;
   return (
     <form
-      onSubmit={(e) => { e.preventDefault(); s.updateProfile({ name, email }); s.notify('Profile saved'); }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setSaving(true); setErr('');
+        const r = await s.updateProfile({ name, phone });
+        setSaving(false);
+        if (r.ok) s.notify('Profile saved'); else setErr(r.error ?? 'Could not save');
+      }}
       className="max-w-xl space-y-4"
     >
       <h2 className="text-2xl">Profile</h2>
       <div><label className="label" htmlFor="pf-name">Name</label><input id="pf-name" name="name" autoComplete="name" className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
-      <div><label className="label" htmlFor="pf-phone">Mobile</label><input id="pf-phone" className="input bg-mist" value={s.user.phone ? '+91 ' + s.user.phone : '—'} readOnly /></div>
-      <div><label className="label" htmlFor="pf-email">Email</label><input id="pf-email" name="email" type="email" autoComplete="email" spellCheck={false} className={`input ${s.user.phone ? '' : 'bg-mist'}`} readOnly={!s.user.phone} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-      <button className="btn-primary">Save changes</button>
+      <div><label className="label" htmlFor="pf-phone">Mobile</label><input id="pf-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" className="input" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} /></div>
+      <div><label className="label" htmlFor="pf-email">Email</label><input id="pf-email" type="email" className="input bg-mist" value={s.user.email ?? ''} readOnly /></div>
+      {err && <p className="font-semibold text-offer" role="alert">{err}</p>}
+      <button disabled={saving} className="btn-primary">{saving ? 'Saving…' : 'Save changes'}</button>
     </form>
   );
 }
@@ -194,15 +205,16 @@ function Addresses() {
 function DeleteAccount() {
   const s = useStore();
   const [confirm, setConfirm] = useState('');
+  if (!s.user) return <Empty text="Sign in to delete your account." cta={['Sign in', '/login/']} />;
   return (
     <div className="max-w-xl">
       <h2 className="text-2xl text-offer">Delete account</h2>
-      <p className="mt-2 text-ink/80">This permanently removes your profile, saved addresses, wishlist and order history from this device. Orders already placed will still be delivered. This cannot be undone.</p>
+      <p className="mt-2 text-ink/80">This permanently removes your profile, saved addresses, wishlist and order history. Orders already placed will still be delivered, and we keep their records as tax law requires. This cannot be undone.</p>
       <label className="label mt-5" htmlFor="del-confirm">Type DELETE to confirm</label>
       <input id="del-confirm" autoComplete="off" spellCheck={false} className="input" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       <button
         disabled={confirm !== 'DELETE'}
-        onClick={() => { s.deleteAccount(); setConfirm(''); s.notify('Your account data has been deleted'); }}
+        onClick={async () => { const r = await s.deleteAccount(); setConfirm(''); s.notify(r.ok ? 'Your account has been deleted' : r.error ?? 'Could not delete the account'); }}
         className="btn mt-4 bg-offer text-white hover:bg-[#9f1419]"
       >Delete my account</button>
     </div>
