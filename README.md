@@ -9,7 +9,7 @@
 | Preview (review changes before going live) | https://preview--svs-mart.netlify.app |
 | Netlify project | https://app.netlify.com/projects/svs-mart |
 
-Phone-first grocery store built with **Next.js 14 (static export) + TypeScript + Tailwind CSS**, hosted on **Netlify** (free plan) with **Netlify Functions**, **Netlify Blobs** and an **Edge Function** for the admin login.
+Desktop-first grocery store (with phone and tablet layouts) built with **Next.js 14 (static export) + TypeScript + Tailwind CSS**, hosted on **Netlify** (free plan) with **Netlify Functions**, **Netlify Blobs** and an **Edge Function** for the admin login.
 
 ---
 
