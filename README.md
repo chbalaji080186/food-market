@@ -140,6 +140,7 @@ Production and preview use **separate** Blobs stores, so testing on the preview 
    - The sending domain is `mail.balajich.com`. Its DNS is managed at Hostinger: `resend._domainkey.mail` (TXT), `send.mail` and `rsend.mail` (CNAME). Deleting them stops sign-in emails.
    - `RESEND_API_KEY` is set for branch deploys, so test sign-in on the preview branch address. The `deploy-preview-N` addresses have no key.
    - Without `RESEND_API_KEY` nobody can sign in, and the sign-in page says so. Customers can still order as guests.
+   - If sign-in says "not ready yet" on one site only, that site's box for `RESEND_API_KEY` is empty in Netlify: **Production** is the live shop, **Branch deploys** is the preview. Fill it in, then redeploy.
 
 5. **Netlify Blobs** needs no setup — it is created automatically on first use.
 
