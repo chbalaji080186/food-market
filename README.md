@@ -20,6 +20,7 @@ Every deployment to the live shop gets a version number and an entry here, newes
 ### 2.0.2 (on preview, not live yet)
 
 - Removed the line "The same price online as on our shelves" from the About page.
+- Changed "Same prices as the store" to "Wholesale prices" on the Upload list page.
 
 ### 2.0.1 (1 January 2027)
 

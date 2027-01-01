@@ -113,7 +113,7 @@ export default function UploadList() {
             </ol>
           </div>
           <div className="mt-6 border-t border-ink/10 pt-4">
-            <p className="font-bold">Same prices as the store</p>
+            <p className="font-bold">Wholesale prices</p>
             <p className="text-ink/80">No extra charge for list orders. Free delivery above ₹{s.settings.freeDeliveryAbove}.</p>
           </div>
         </aside>
