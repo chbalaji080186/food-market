@@ -6,6 +6,7 @@ import PageHeader from '@/components/PageHeader';
 import ProductCard from '@/components/ProductCard';
 import { IconBox, IconHeart, IconPin, IconTrash, IconUser, IconX } from '@/components/Icons';
 import { rupees } from '@/lib/data';
+import { isServiced, notServiced } from '@/lib/site';
 import { useStore, type OrderStatus } from '@/lib/store';
 
 const TABS = [
@@ -132,13 +133,13 @@ function Profile() {
   if (!s.user) return <Empty text="Sign in to manage your profile." cta={['Sign in', '/login/']} />;
   return (
     <form
-      onSubmit={(e) => { e.preventDefault(); s.login({ ...s.user!, name, email }); s.notify('Profile saved'); }}
+      onSubmit={(e) => { e.preventDefault(); s.updateProfile({ name, email }); s.notify('Profile saved'); }}
       className="max-w-xl space-y-4"
     >
       <h2 className="text-2xl">Profile</h2>
       <div><label className="label" htmlFor="pf-name">Name</label><input id="pf-name" name="name" autoComplete="name" className="input" value={name} onChange={(e) => setName(e.target.value)} /></div>
       <div><label className="label" htmlFor="pf-phone">Mobile</label><input id="pf-phone" className="input bg-mist" value={s.user.phone ? '+91 ' + s.user.phone : '—'} readOnly /></div>
-      <div><label className="label" htmlFor="pf-email">Email</label><input id="pf-email" name="email" type="email" autoComplete="email" spellCheck={false} className="input" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+      <div><label className="label" htmlFor="pf-email">Email</label><input id="pf-email" name="email" type="email" autoComplete="email" spellCheck={false} className={`input ${s.user.phone ? '' : 'bg-mist'}`} readOnly={!s.user.phone} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
       <button className="btn-primary">Save changes</button>
     </form>
   );
@@ -159,6 +160,7 @@ function Addresses() {
           onSubmit={(e) => {
             e.preventDefault();
             if (!f.name || !/^\d{10}$/.test(f.phone) || !f.line || !f.area || !/^\d{6}$/.test(f.pincode)) return s.notify('Please fill all fields correctly');
+            if (!isServiced(s.settings.areas, f.pincode)) return s.notify(notServiced(s.settings.areas));
             s.saveAddress(f); setF(null); s.notify('Address saved');
           }}
           className="card relative mb-5 grid gap-4 p-4 pt-12 sm:grid-cols-2 sm:p-6 sm:pt-12"

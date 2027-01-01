@@ -24,7 +24,7 @@ function Confirm() {
         <div className="grid gap-4 border-b border-ink/10 py-6 sm:grid-cols-3">
           <div><p className="text-ink/75">Order ID</p><p className="font-bold">{o.id}</p></div>
           <div><p className="text-ink/75">Delivery slot</p><p className="font-bold">{o.slot}</p></div>
-          <div><p className="text-ink/75">Payment</p><p className="font-bold">{o.payment === 'COD' ? 'Cash on Delivery' : 'UPI (paid)'}</p></div>
+          <div><p className="text-ink/75">Payment</p><p className="font-bold">{o.payment === 'COD' ? 'Cash on Delivery' : 'UPI'}</p></div>
         </div>
         <ul className="divide-y divide-ink/10">
           {o.items.map((i) => (

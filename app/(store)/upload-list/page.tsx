@@ -103,7 +103,7 @@ export default function UploadList() {
               {[
                 ['Upload', 'Take a clear photo of your list and send it with your phone number.'],
                 ['We call you', 'Our team reads the list, checks stock and confirms prices and substitutes.'],
-                ['We pack & deliver', 'Your order is packed and delivered in your chosen slot. Pay by cash or UPI.'],
+                ['We pack & deliver', 'Your order is packed and delivered in your chosen slot. Pay by cash or UPI QR on delivery.'],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-4">
                   <span className="w-4 shrink-0 text-lg font-bold leading-6 tabular-nums text-brand-600">{i + 1}</span>
@@ -113,7 +113,7 @@ export default function UploadList() {
             </ol>
           </div>
           <div className="mt-6 border-t border-ink/10 pt-4">
-            <p className="font-bold">Same prices as the store</p>
+            <p className="font-bold">Wholesale prices</p>
             <p className="text-ink/80">No extra charge for list orders. Free delivery above ₹{s.settings.freeDeliveryAbove}.</p>
           </div>
         </aside>

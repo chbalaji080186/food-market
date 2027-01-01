@@ -4,6 +4,7 @@
 //   POST /api/orders/status     a customer's own orders by id + private token; { cancel: id } cancels while still "Placed"
 //   POST /api/lists             upload a grocery list photo
 import type { Context } from '@netlify/functions';
+import { isServiced, notServiced, openSlots } from '../../lib/site.ts';
 import { catalogStore, clip, json, newId, newToken, priceBook, readSettings, type StoredList, type StoredOrder } from '../lib/shared.mts';
 
 const PHONE = /^\d{10}$/, PIN = /^\d{6}$/;
@@ -30,6 +31,13 @@ export default async (req: Request, context: Context) => {
     if (!address.name || !PHONE.test(address.phone) || !address.line || !address.area || !PIN.test(address.pincode))
       return json({ error: 'Please check the delivery address (10-digit phone, 6-digit pincode).' }, 400);
 
+    const slot = clip(body.slot, 60);
+    if (!openSlots().includes(slot)) return json({ error: 'That delivery time has passed. Please go back and choose another.' }, 409);
+    // No online payment is connected yet, so an order can never arrive already paid.
+    if (body.payment !== 'COD') return json({ error: 'UPI payment is not available yet. Please choose Cash on Delivery.' }, 400);
+    const settings = await readSettings(store);
+    if (!isServiced(settings.areas, address.pincode)) return json({ error: notServiced(settings.areas) }, 400);
+
     const book = await priceBook(store);
     const lines: StoredOrder['items'] = [];
     for (const it of items) {
@@ -39,13 +47,12 @@ export default async (req: Request, context: Context) => {
       if (p.stock <= 0) return json({ error: `${p.name} is out of stock.` }, 409);
       lines.push({ id: String(it.id), name: p.name, unit: p.unit, price: p.price, qty });
     }
-    const settings = await readSettings(store);
     const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
     const deliveryFee = subtotal >= settings.freeDeliveryAbove ? 0 : settings.deliveryFee;
     const order: StoredOrder = {
       id: newId('FM'), token: newToken(), createdAt: new Date().toISOString(), items: lines,
       subtotal, deliveryFee, total: subtotal + deliveryFee, address,
-      slot: clip(body.slot, 60) || 'Express', payment: body.payment === 'UPI' ? 'UPI' : 'COD',
+      slot, payment: 'COD',
       status: 'Placed', customer: clip(body.customer, 60) || address.name,
     };
     await store.setJSON(`orders/${order.id}`, order);

@@ -101,7 +101,7 @@ export default function ProductView({ id }: { id: string }) {
 
             <p className="mt-3 flex items-center gap-2 border-b border-ink/10 py-3 sm:border-t">
               <IconTruck className="h-6 w-6 shrink-0 text-brand-500" />
-              <span>{store.location ? <>About {store.location.eta} minutes to {store.location.name}</> : 'Delivered in 15–40 minutes'}. Cash on delivery or UPI.</span>
+              <span>{store.location ? <>About {store.location.eta} minutes to {store.location.name}</> : 'Delivered in 15–40 minutes'}. Cash or UPI QR on delivery.</span>
             </p>
 
             <section className="mt-6">
