@@ -17,7 +17,7 @@ Desktop-first grocery store (with phone and tablet layouts) built with **Next.js
 
 Every deployment to the live shop gets a version number and an entry here, newest first. The same number is in `package.json`.
 
-### 2.0.1 (on preview, not live yet)
+### 2.0.1 (1 January 2027)
 
 - Replaced three home page banner photos that showed other companies' brands with unbranded, free-licence photos.
 - Updated the About page: 6 years of wholesale supply, now direct to customers.
