@@ -137,6 +137,8 @@ Production and preview use **separate** Blobs stores, so testing on the preview 
 
 4. **Sign-in emails** are sent by [Resend](https://resend.com) (free plan: 100 emails a day, 3,000 a month).
    - Add and verify the sending domain in Resend → *Domains*. The sender address is `signInFrom` in `lib/site.ts`.
+   - The sending domain is `mail.balajich.com`. Its DNS is managed at Hostinger: `resend._domainkey.mail` (TXT), `send.mail` and `rsend.mail` (CNAME). Deleting them stops sign-in emails.
+   - `RESEND_API_KEY` is set for branch deploys, so test sign-in on the preview branch address. The `deploy-preview-N` addresses have no key.
    - Without `RESEND_API_KEY` nobody can sign in, and the sign-in page says so. Customers can still order as guests.
 
 5. **Netlify Blobs** needs no setup — it is created automatically on first use.
