@@ -7,7 +7,7 @@ import PageHeader from '@/components/PageHeader';
 import ProductImage from '@/components/ProductImage';
 import { IconCheck } from '@/components/Icons';
 import { rupees } from '@/lib/data';
-import { DELIVERY_SLOTS } from '@/lib/site';
+import { isServiced, notServiced, openSlots } from '@/lib/site';
 import { useStore, type Address } from '@/lib/store';
 
 const STEPS = ['Address', 'Time', 'Payment', 'Review'];
@@ -19,9 +19,7 @@ export default function Checkout() {
   const [addrId, setAddrId] = useState<string>('');
   const [form, setForm] = useState({ label: 'Home', name: '', phone: '', line: '', area: '', pincode: '' });
   const [err, setErr] = useState('');
-  const [slot, setSlot] = useState(DELIVERY_SLOTS[0]);
-  const [payment, setPayment] = useState<'COD' | 'UPI'>('COD');
-  const [upi, setUpi] = useState('');
+  const [slot, setSlot] = useState('');
   const [placing, setPlacing] = useState(false);
 
   useEffect(() => {
@@ -37,6 +35,8 @@ export default function Checkout() {
       </div>
     );
 
+  const slots = openSlots();
+  const chosenSlot = slots.includes(slot) ? slot : slots[0];
   const address: Address | undefined = s.addresses.find((a) => a.id === addrId);
 
   const next = () => {
@@ -45,20 +45,26 @@ export default function Checkout() {
       if (addrId === 'new' || !s.addresses.length) {
         if (!form.name.trim() || !/^\d{10}$/.test(form.phone) || !form.line.trim() || !form.area.trim() || !/^\d{6}$/.test(form.pincode))
           return setErr('Please fill all fields: 10-digit phone and 6-digit pincode.');
+        if (!isServiced(s.settings.areas, form.pincode)) return setErr(notServiced(s.settings.areas));
         const a = s.saveAddress(form);
         setAddrId(a.id);
       } else if (!address) return setErr('Please choose an address.');
+      else if (!isServiced(s.settings.areas, address.pincode)) return setErr(notServiced(s.settings.areas));
     }
-    if (step === 2 && payment === 'UPI' && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return setErr('Enter a valid UPI ID, e.g. name@bank');
+    if (step === 1) setSlot(chosenSlot);
     setStep(step + 1);
   };
 
   const place = async () => {
     const addr = s.addresses.find((a) => a.id === addrId)!;
+    if (!openSlots().includes(slot)) {
+      setStep(1);
+      return setErr('That delivery time has passed. Please choose another.');
+    }
     setPlacing(true);
     setErr('');
-    // UPI is simulated for now. For real payments, create a Razorpay order on the server and verify it before saving.
-    const r = await s.placeOrder({ address: addr, slot, payment });
+    // Cash on delivery only. Before offering UPI, create a Razorpay order on the server and verify it before saving.
+    const r = await s.placeOrder({ address: addr, slot, payment: 'COD' });
     if (!r.ok || !r.order) {
       setPlacing(false);
       return setErr(r.error ?? 'Could not place the order. Please try again.');
@@ -127,9 +133,9 @@ export default function Checkout() {
             {step === 1 && (
               <div className="space-y-3">
                 <h2 className="text-2xl">When should we deliver?</h2>
-                {DELIVERY_SLOTS.map((sl) => (
-                  <label key={sl} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy-600 ${slot === sl ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-ink/20 hover:border-brand-500'}`}>
-                    <input type="radio" name="slot" className="h-5 w-5 shrink-0 accent-brand-500" checked={slot === sl} onChange={() => setSlot(sl)} />
+                {slots.map((sl) => (
+                  <label key={sl} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy-600 ${chosenSlot === sl ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-ink/20 hover:border-brand-500'}`}>
+                    <input type="radio" name="slot" className="h-5 w-5 shrink-0 accent-brand-500" checked={chosenSlot === sl} onChange={() => setSlot(sl)} />
                     <span className="font-semibold">{sl}</span>
                     {sl.startsWith('Express') && <span className="chip ml-auto bg-accent-300 text-ink">Fastest</span>}
                   </label>
@@ -140,18 +146,10 @@ export default function Checkout() {
             {step === 2 && (
               <div className="space-y-3">
                 <h2 className="text-2xl">Payment method</h2>
-                {([['COD', 'Cash on Delivery', 'Pay in cash or by UPI QR when your order arrives.'], ['UPI', 'UPI (Razorpay)', 'Pay instantly with any UPI app — GPay, PhonePe, Paytm, BHIM.']] as const).map(([k, t, d]) => (
-                  <label key={k} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy-600 ${payment === k ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-ink/20 hover:border-brand-500'}`}>
-                    <input type="radio" name="pay" className="mt-1 h-5 w-5 shrink-0 accent-brand-500" checked={payment === k} onChange={() => setPayment(k)} />
-                    <span><span className="block font-semibold">{t}</span><span className="text-ink/75">{d}</span></span>
-                  </label>
-                ))}
-                {payment === 'UPI' && (
-                  <div className="max-w-sm pt-2">
-                    <F label="UPI ID" id="upi" v={upi} on={setUpi} placeholder="yourname@bank" />
-                    <p className="mt-2 text-[15px] text-ink/75">Demo mode: payment is simulated. Connect Razorpay keys to take real payments (see README).</p>
-                  </div>
-                )}
+                <div className="rounded-lg border border-brand-500 bg-brand-50 p-4 ring-1 ring-brand-500">
+                  <p className="font-semibold">Cash on Delivery</p>
+                  <p className="text-ink/75">Pay in cash or by UPI QR when your order arrives.</p>
+                </div>
               </div>
             )}
 
@@ -161,7 +159,7 @@ export default function Checkout() {
                 <div className="divide-y divide-ink/10 border-y border-ink/10">
                   <Box t="Deliver to" onEdit={() => setStep(0)}>{address.name}, {address.line}, {address.area} – {address.pincode}<br />{address.phone}</Box>
                   <Box t="Slot" onEdit={() => setStep(1)}>{slot}</Box>
-                  <Box t="Payment" onEdit={() => setStep(2)}>{payment === 'COD' ? 'Cash on Delivery' : `UPI · ${upi}`}</Box>
+                  <Box t="Payment" onEdit={() => setStep(2)}>Cash on Delivery</Box>
                 </div>
                 <ul className="divide-y divide-ink/10 border-b border-ink/10">
                   {items.map(({ p, qty }) => (
@@ -183,7 +181,7 @@ export default function Checkout() {
                 <button onClick={next} className="btn-primary h-12 flex-1 px-4 text-lg sm:flex-none sm:px-8">Continue</button>
               ) : (
                 <button onClick={place} disabled={placing} className="btn-primary h-12 flex-1 px-4 text-lg sm:flex-none sm:px-8">
-                  {payment === 'UPI' ? `Pay ${rupees(s.cartSubtotal + s.deliveryFee)} & place order` : placing ? 'Placing order…' : 'Place order'}
+                  {placing ? 'Placing order…' : 'Place order'}
                 </button>
               )}
             </div>

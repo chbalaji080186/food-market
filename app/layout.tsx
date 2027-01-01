@@ -5,7 +5,7 @@ import { StoreProvider } from '@/lib/store';
 export const metadata: Metadata = {
   title: { default: 'SVS Mart — Shop Smart, Live Better | Groceries & Daily Essentials', template: '%s | SVS Mart' },
   description:
-    'Order fresh vegetables, fruits, staples, dairy, snacks, household and personal care essentials from SVS Mart — your neighbourhood grocery store with fast local delivery, Cash on Delivery and UPI.',
+    'Order fresh vegetables, fruits, staples, dairy, snacks, household and personal care essentials from SVS Mart — your neighbourhood grocery store with fast local delivery, and cash or UPI QR on delivery.',
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#ffffff' };

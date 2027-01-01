@@ -53,7 +53,7 @@ export default function Footer() {
             <input id="nl-email" name="email" type="email" autoComplete="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="input min-w-0 flex-1" />
             <button className="btn-accent">Subscribe</button>
           </form>
-          <p className="mt-5">Pay by cash on delivery or UPI.</p>
+          <p className="mt-5">Pay by cash or UPI QR on delivery.</p>
         </div>
       </div>
       <div className="border-t border-white/15">

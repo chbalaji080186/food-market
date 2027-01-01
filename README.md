@@ -17,6 +17,13 @@ Desktop-first grocery store (with phone and tablet layouts) built with **Next.js
 
 Every deployment to the live shop gets a version number and an entry here, newest first. The same number is in `package.json`.
 
+### 2.0.3 (on preview, not live yet)
+
+- Each customer on a shared phone or computer now sees only their own orders, addresses, wishlist and cart.
+- Orders are accepted only for pincodes in the delivery areas set in the admin.
+- Delivery times that have already started are no longer offered. Express is offered from 8:00 AM to 8:30 PM.
+- Removed UPI from checkout until real online payments are connected. Customers pay by cash or UPI QR on delivery.
+
 ### 2.0.2 (on preview, not live yet)
 
 - Removed the line "The same price online as on our shelves" from the About page.
@@ -85,7 +92,7 @@ Production and preview use **separate** Blobs stores, so testing on the preview 
 
 ## Features
 
-- **Storefront:** location picker, home banners, category aisles, best sellers and offers, search and filters, product pages, cart, 4-step checkout (Cash on Delivery / UPI — UPI is simulated), order confirmation.
+- **Storefront:** location picker, home banners, category aisles, best sellers and offers, search and filters, product pages, cart, 4-step checkout (Cash on Delivery), order confirmation.
 - **Customer account:** demo OTP login (code `123456`), My Orders with live status, cancel while "Placed", addresses, wishlist, delete account.
 - **Upload My List:** customers send a photo of their grocery list; it appears in the admin.
 - **Admin (`/admin/`):** dashboard, all orders with status updates and CSV export, add/delete products with photo upload, price/stock edits, uploaded lists, delivery fees and areas.
@@ -228,7 +235,7 @@ netlify.toml               Netlify build settings
 
 ## Not done yet
 
-- **Real online payments:** UPI is simulated. Add Razorpay (server-side order creation and signature check in a Netlify Function) before taking online payments.
+- **Real online payments:** checkout offers Cash on Delivery only. Add Razorpay (server-side order creation and signature check in a Netlify Function) before taking online payments.
 - **Real customer OTP login:** customer sign-in is a demo (code `123456`). Orders work without it.
 
 ## Credits

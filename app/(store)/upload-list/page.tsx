@@ -103,7 +103,7 @@ export default function UploadList() {
               {[
                 ['Upload', 'Take a clear photo of your list and send it with your phone number.'],
                 ['We call you', 'Our team reads the list, checks stock and confirms prices and substitutes.'],
-                ['We pack & deliver', 'Your order is packed and delivered in your chosen slot. Pay by cash or UPI.'],
+                ['We pack & deliver', 'Your order is packed and delivered in your chosen slot. Pay by cash or UPI QR on delivery.'],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-4">
                   <span className="w-4 shrink-0 text-lg font-bold leading-6 tabular-nums text-brand-600">{i + 1}</span>

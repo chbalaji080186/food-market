@@ -69,7 +69,7 @@ export default function Home() {
           {[
             ['When', `${SITE.deliveryHours}. Most areas in 15–40 minutes.`],
             ['Delivery charge', `${rupees(settings.deliveryFee)}, or free above ${rupees(settings.freeDeliveryAbove)}.`],
-            ['Payment', 'Cash on delivery or UPI.'],
+            ['Payment', 'Cash or UPI QR on delivery.'],
             ['Quality', 'Every item is checked before packing. We replace produce you are not happy with.'],
           ].map(([t, d]) => (
             <div key={t}>

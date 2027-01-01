@@ -6,6 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, PRODUCTS, type Product } from './data';
+import { forget, signIn, signOut, type Personal } from './accounts';
 import { SERVICE_AREAS, SITE, type ServiceArea } from './site';
 
 export type OrderStatus = 'Placed' | 'Packed' | 'Out for delivery' | 'Delivered' | 'Cancelled';
@@ -49,6 +50,8 @@ type State = {
   location: ServiceArea | null;
   overrides: Overrides;
   settings: Settings;
+  /** Other customers who used this browser, kept apart from the current one. */
+  parked: Record<string, Personal<Order, Address>>;
 };
 
 const initial: State = {
@@ -61,6 +64,7 @@ const initial: State = {
   location: null,
   overrides: {},
   settings: { freeDeliveryAbove: SITE.freeDeliveryAbove, deliveryFee: SITE.deliveryFee, areas: SERVICE_AREAS },
+  parked: {},
 };
 
 const KEY = 'food-market-v1';
@@ -92,6 +96,7 @@ type Store = State & {
   addList: (l: Omit<UploadedList, 'id' | 'createdAt' | 'status'>) => Promise<{ ok: boolean; id?: string; error?: string }>;
   setListStatus: (id: string, s: UploadedList['status']) => void;
   login: (u: User) => void;
+  updateProfile: (p: Pick<User, 'name' | 'email'>) => void;
   logout: () => void;
   deleteAccount: () => void;
   setLocation: (a: ServiceArea) => void;
@@ -144,6 +149,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (raw) setState({ ...initial, ...JSON.parse(raw) });
     } catch {}
     setReady(true);
+    // Follow sign-in and sign-out in other tabs, so an old tab can't bring back the previous customer's data.
+    const sync = (e: StorageEvent) => {
+      if (e.key !== KEY || !e.newValue) return;
+      try { setState({ ...initial, ...JSON.parse(e.newValue) }); } catch {}
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
   }, []);
 
   useEffect(() => {
@@ -331,9 +343,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     },
     setListStatus: (id, status) =>
       setState((s) => ({ ...s, lists: s.lists.map((l) => (l.id === id ? { ...l, status } : l)) })),
-    login: (user) => setState((s) => ({ ...s, user })),
-    logout: () => setState((s) => ({ ...s, user: null })),
-    deleteAccount: () => setState((s) => ({ ...initial, location: s.location, settings: s.settings, overrides: s.overrides })),
+    login: (user) => setState((s) => signIn(s, user)),
+    updateProfile: (p) => setState((s) => (s.user ? { ...s, user: { ...s.user, ...p } } : s)),
+    logout: () => setState((s) => signOut(s)),
+    deleteAccount: () => setState((s) => forget(s)),
     setLocation: (location) => setState((s) => ({ ...s, location })),
     setOverride: (id, o) => {
       if (api !== 'online') {

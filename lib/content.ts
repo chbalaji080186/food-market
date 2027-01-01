@@ -19,7 +19,7 @@ export const PAGES: Record<string, InfoPage> = {
     sections: [
       ['How fast is delivery?', [`Most orders arrive in 15–40 minutes during delivery hours (${SITE.deliveryHours}). You can also pick a scheduled slot at checkout.`]],
       ['What does delivery cost?', [`Delivery is free on orders above ₹${SITE.freeDeliveryAbove}. Below that, a flat ₹${SITE.deliveryFee} fee applies.`]],
-      ['Which payment methods do you accept?', ['Cash on Delivery and UPI (Google Pay, PhonePe, Paytm, BHIM and others). You can also pay by UPI QR at the door.']],
+      ['Which payment methods do you accept?', ['Cash on Delivery. You can pay in cash, or scan our UPI QR at the door with Google Pay, PhonePe, Paytm, BHIM or another UPI app.']],
       ['How does “Upload My List” work?', ['Upload a photo of your handwritten list or a WhatsApp screenshot with your phone number. Our team calls you to confirm items, prices and substitutes, then packs and delivers the order.']],
       ['Can I cancel my order?', ['Yes — you can cancel from My Orders until the order is packed. After that, call customer care and we will help.']],
       ['What if an item is missing or damaged?', ['Tell the rider at the door or contact us within 24 hours. We will refund or replace the item. See our Refund & Cancellation policy for details.']],
